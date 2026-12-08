@@ -1,0 +1,14 @@
+import sharp from 'sharp';
+import { PDFDocument } from 'pdf-lib';
+import { writeFileSync,existsSync } from 'node:fs';
+const directory='tests/fixtures/';
+const save=(name,bytes)=>{if(!existsSync(directory+name))writeFileSync(directory+name,bytes);};
+save('ejemplo.txt',Buffer.from('Documento ficticio P13.\nPrimera revisión: áéíóú, ñ y € .\r\nSin datos personales.\n','utf8'));
+const raw=Buffer.alloc(16*16*3);
+for(let i=0;i<raw.length;i++)raw[i]=(i*73+Math.floor(i/17)*41)%256;
+save('patron.png',await sharp(raw,{raw:{width:16,height:16,channels:3}}).png().toBuffer());
+save('patron.jpg',await sharp(raw,{raw:{width:16,height:16,channels:3}}).jpeg().toBuffer());
+const pdf=await PDFDocument.create();pdf.setCreationDate(new Date('2026-12-08T00:00:00Z'));pdf.setModificationDate(new Date('2026-12-08T00:00:00Z'));
+pdf.setProducer('P13');pdf.setCreator('P13');pdf.addPage([300,200]).drawText('Documento ficticio P13',{x:30,y:100,size:14});
+save('ejemplo.pdf',await pdf.save());
+console.log('Fixtures ficticios disponibles en tests/fixtures; originales existentes conservados.');

@@ -1,0 +1,15 @@
+# Operación P13
+- Trabajar únicamente en esta raíz y recursos p13_documentos explícitos. P12 y la ventana de formación quedan fuera.
+- No ejecutar staging, commit ni push; dejar los cambios preparados para revisión.
+- No crear ni configurar remotos ni publicar.
+- API: apps/api/src. Interfaz: apps/web/src. SQL: db/migrations. Pruebas: tests. Documentación: docs.
+- Comandos desde la raíz: npm ci; npm run db:setup; npm run db:migrate; npm run db:seed; npm run typecheck; npm run build; npm run db:test:prepare; npm run test:integration; npm run test:ui.
+- PostgreSQL real. Verificar identidad p13_test, marcador y rol antes de pruebas. Nunca borrar bases, volúmenes o datos para repetir pruebas.
+- Secretos, credenciales y evidencias locales en .env y .local ignorados. Seed aditivo; datos ficticios.
+- Autorizar en servidor antes de replay. Crear documento, revisión, referencia, evento y resultado idempotente en un único cliente y transacción.
+- Revisiones y eventos inmutables: el rol de ejecución no tiene UPDATE, DELETE ni TRUNCATE. No deshabilitar restricciones para pruebas.
+- Recibir y validar bytes con límites antes de abrir transacción. No recodificar contenido.
+- Navegador personal: verificar primero la ventana P13 autorizada. Pruebas aisladas: documentar el entorno real y cerrar solo el proceso propio.
+- Registrar comprobaciones ejecutadas y pendientes con comandos y resultados; conservar ensayos fallidos corregidos.
+- Usar nombres de funcionalidades y versiones técnicas para describir cambios y estado.
+- Documenta objetivos, configuración, funcionalidades, decisiones, comprobaciones y limitaciones con redacción técnica directa. Excluye relatos de conversaciones, asignaciones personales, firmas automáticas y detalles internos de elaboración.

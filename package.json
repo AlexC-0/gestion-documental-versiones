@@ -1,0 +1,56 @@
+{
+  "name": "gestion-documental-versiones",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=24.13.0 <25"
+  },
+  "scripts": {
+    "db:setup": "node scripts/local-setup.mjs",
+    "db:migrate": "node --env-file=.env scripts/database.mjs migrate",
+    "db:seed": "node --env-file=.env scripts/database.mjs seed",
+    "db:test:prepare": "node --env-file=.env scripts/database.mjs prepare-test",
+    "dev": "node --env-file=.env scripts/dev.mjs",
+    "build": "npm run build --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "start": "node --env-file=.env apps/api/dist/server.js",
+    "test:integration": "node --env-file=.env --import tsx --test --test-concurrency=1 tests/integration.test.ts",
+    "test:ui": "node --env-file=.env --import tsx tests/ui.ts",
+    "db:start": "node scripts/portable-db.mjs start",
+    "db:status": "node scripts/portable-db.mjs status",
+    "db:stop": "node scripts/portable-db.mjs stop"
+  },
+  "dependencies": {
+    "@fastify/cookie": "11.1.5",
+    "@fastify/multipart": "10.1.9",
+    "@fastify/rate-limit": "11.3.0",
+    "@fastify/static": "11.0.0",
+    "fastify": "5.12.8",
+    "file-type": "22.3.0",
+    "pdf-lib": "1.17.1",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sharp": "0.35.6",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vite": "8.4.2"
+  },
+  "optionalDependencies": {
+    "@embedded-postgres/windows-x64": "17.12.0-beta.19"
+  }
+}

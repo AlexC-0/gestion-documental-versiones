@@ -1,0 +1,11 @@
+{
+  "name": "@p13/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "dev": "vite --host 127.0.0.1 --port 5174 --strictPort"
+  }
+}

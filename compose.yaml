@@ -1,0 +1,22 @@
+name: p13-documentos
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: p13_documentos_pg
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:55413:5432"
+    environment:
+      POSTGRES_USER: p13_owner
+      POSTGRES_PASSWORD: ${P13_OWNER_PASSWORD:?Ejecutar npm run db:setup}
+      POSTGRES_DB: p13_dev
+    volumes:
+      - p13_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U p13_owner -d p13_dev"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  p13_pgdata:
+    name: p13_documentos_pgdata
