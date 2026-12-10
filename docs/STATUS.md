@@ -2,29 +2,31 @@
 
 Fecha: 10 de diciembre de 2026.
 
-## Código publicado y cambios locales
+## Base publicada y trabajo local
 
 Carpeta: C:\Users\kaosk\source\repos\gestion-documental-versiones.
-Rama: main. Remoto origin: https://github.com/AlexC-0/gestion-documental-versiones.git.
-HEAD y base publicada comprobada: 2248ed5073d71af56899df7c8fc6882c54dc5eb2.
+Rama main; origin: https://github.com/AlexC-0/gestion-documental-versiones.git.
+HEAD y base publicada: 6da71081cf1f2cec33e82a809ba7ba703ecd1506.
+El árbol estaba limpio al comenzar. Los cambios actuales siguen locales, sin staging, commit ni push.
 
-El árbol estaba limpio al comenzar. Los cambios de presentación, ejemplos y verificaciones actuales son locales, sin staging, commit ni push. La publicación del código en GitHub no supone un despliegue: el funcionamiento acreditado es local, en http://127.0.0.1:3013.
+La preparación de presentación y ejemplos que se describió antes de 6da7108 ya quedó publicada en esa base. Sus verificaciones se conservan en [el histórico](history/verification-6da7108.md). La publicación del código no constituye un despliegue; la ejecución comprobada es local.
 
-## Funcionalidades comprobadas
+## Implementado y comprobado
 
-Inicio y cierre de sesión; alta de documento privado con revisión 1; listado, detalle y descarga autorizada de los bytes originales. Se mantienen autorización por propietario, revisión inicial inmutable, creación transaccional e idempotencia.
+Sesión, alta privada con revisión inicial, listado, detalle, nuevas revisiones con motivo, historial descendente y descarga de cualquier revisión por UUID. Solo el propietario accede al documento.
 
-Tipos y compilación correctos. Integración con PostgreSQL real: 13/13 pruebas correctas. Interfaz comprobada en Windows 10 con Chromium 159.0.8154.6 aislado: título y nombre accesible Gestión documental, marca GD, carga, detalle, descarga exacta, 401 sin sesión, 404 para otra cuenta y reintento sin duplicado.
+La migración incremental conserva datos previos y solo añade permiso de actualización sobre referencia vigente y fecha. Las revisiones y los eventos siguen inmutables. Una nueva revisión, vigente, evento y recibo se confirman juntos.
 
-El PNG actual descargado tiene 540 bytes y SHA-256 17644cd9ab1bba9ca8cac0886a7922360c15d12a58dcc0911fc9b225ce0fc09a. El PNG histórico conserva sus 581 bytes y su huella original. Los cuatro originales y las evidencias de la base publicada permanecen intactos.
+Integración: 24/24 pruebas correctas, incluidas las 13 anteriores y dos instalaciones de migración. Comprobación adicional de revisiones: 9/9 después de ampliar el caso de clave repetida con bytes distintos. Tipos y compilación correctos.
 
-Resultados, comandos, ensayos y hashes: [VERIFICATION.md](VERIFICATION.md).
-Evidencias históricas de 2248ed5: [EVIDENCE.md](EVIDENCE.md).
+Interfaz verificada en Windows 10 19045, Chromium aislado 159.0.8154.6. Dos descargas desde el mismo historial coinciden byte a byte: PNG de 540 bytes y TXT de 106 bytes, con SHA-256 contrastados. Historial y descargas: 401 sin sesión y 404 para otra cuenta. Se verificaron la pérdida de respuesta, el replay de revisión 2 después de crear 3 y la resolución explícita de conflicto antes de crear otra revisión.
+
+La instantánea de conservación confirma que los registros anteriores, sus UUID, cabeceras, revisiones, bytes, eventos y recibos permanecen intactos. Las evidencias nuevas están separadas de las históricas: [VERIFICATION.md](VERIFICATION.md).
 
 ## Pendiente
 
-Revisiones posteriores, historial, colaboración lector/editor, edición de metadatos, búsqueda y auditoría consultable. No se presentan como implementados.
+Colaboración lector/editor, búsqueda, edición de metadatos y auditoría consultable. No se presentan como implementadas.
 
-También quedan pendientes capacidad medida, despliegue productivo, restauración y validación de la alternativa Docker. No se ha usado el navegador personal. La intención pendiente de carga se conserva en la pestaña, pero se pierde al recargar o cerrar sesión.
+Capacidad medida, despliegue productivo, restauración y validación de la alternativa Docker siguen pendientes. No se utilizó el navegador personal. Las intenciones locales no sobreviven a recargas o cierre de sesión.
 
-No hay bloqueos pendientes para el alcance local comprobado.
+No hay bloqueos pendientes para el recorrido local de revisiones e historial.

@@ -1,4 +1,5 @@
 import test,{before,after} from 'node:test';
+import {environment} from '../scripts/environment.mjs';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { readFileSync,writeFileSync,mkdirSync } from 'node:fs';
@@ -15,7 +16,7 @@ let app:Awaited<ReturnType<typeof buildApp>>,base:string,pool:pg.Pool,owner:pg.P
 const run=randomUUID(),bytes=readFileSync('tests/fixtures/patron.png');
 let created:{id:string;revision_id:string},key=randomUUID();
 const evidenceDir='.local/evidence/integration-'+run;
-const evidence:Record<string,unknown>={run,baseline:'2248ed5073d71af56899df7c8fc6882c54dc5eb2',evidenceDirectory:evidenceDir,environment:'Windows / PostgreSQL real / HTTP local'};
+const evidence:Record<string,unknown>={run,baseline:'6da71081cf1f2cec33e82a809ba7ba703ecd1506',evidenceDirectory:evidenceDir,environment:environment()};
 const headers=(a=ana)=>({Cookie:a.cookie,Origin:base,'X-P13-Request':'1','X-CSRF-Token':a.csrf});
 const post=(k:string,title='Integración '+run,body=bytes,name='patron.png',mime='image/png')=>fetch(base+'/api/documents',{method:'POST',headers:{...headers(),'Idempotency-Key':k},signal:AbortSignal.timeout(10000),body:multipart(title,body,name,mime)});
 const counts=async()=> {

@@ -39,3 +39,15 @@ Para modificar un campo validado: actualizar el esquema en uploads.ts, límites 
 Para añadir un formato: acordar primero el alcance, añadir extensión/MIME y validación real de contenido en uploads.ts, restricción SQL mediante migración, accept/mensajes en interfaz, contrato, fixture válido y pruebas positivas/negativas e igualdad binaria. No basta con permitir la extensión.
 
 La compatibilidad se contrastó con el [calendario de Node.js](https://github.com/nodejs/Release) y los [requisitos de Vite](https://vite.dev/guide/). La [distribución PostgreSQL para Windows](https://www.npmjs.com/package/@embedded-postgres/windows-x64) proporciona initdb, pg_ctl y postgres locales.
+
+## Nuevas revisiones e historial
+
+La migración incremental no modifica las revisiones ni recibos existentes. Amplía los tipos de evento/operación y concede UPDATE solo sobre referencia vigente y fecha de documents. Revisiones, eventos y recibos siguen sin permisos de modificación para ejecución.
+
+Cada alta de revisión usa un cliente y una transacción. Tras validar el archivo completo, autoriza la sesión, toma el bloqueo de la clave por actor/operación y bloquea únicamente la cabecera del documento del propietario. Relee la sesión después de esperar. Consulta el recibo confirmado antes de comparar el UUID de partida. Un replay devuelve el número original sin cambiar cabecera, timestamps ni recuentos.
+
+Sin recibo, una base distinta de la vigente causa 409. Con base válida, se obtiene el número bajo el bloqueo de cabecera, se inserta la revisión siguiente y se actualizan vigente, evento y recibo antes del commit. El bloqueo se toma sobre la cabecera sin un join que pueda perderla al reevaluarse después de una espera concurrente.
+
+El historial consulta propiedad y revisiones en una sola sentencia, por lo que su distintivo de vigente y sus filas pertenecen a la misma instantánea. Solo devuelve metadatos. Cada botón descarga el UUID exacto de su fila mediante la ruta existente con verificación de integridad.
+
+El formulario conserva el cuerpo y su clave ante errores de red y bloquea la navegación mientras resuelve la operación. Ante 409 exige consultar la vigente y una acción explícita para preparar otro envío con clave nueva. No persiste archivos ni credenciales en almacenamiento del navegador.

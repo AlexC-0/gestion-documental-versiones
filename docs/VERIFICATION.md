@@ -1,85 +1,100 @@
-# Verificación de Gestión documental
+# Verificación de revisiones e historial
 
 Fecha: 10 de diciembre de 2026.
-Base publicada: 2248ed5073d71af56899df7c8fc6882c54dc5eb2.
+Base publicada: 6da71081cf1f2cec33e82a809ba7ba703ecd1506.
 Carpeta: C:\Users\kaosk\source\repos\gestion-documental-versiones.
-Rama main, remoto origin en AlexC-0/gestion-documental-versiones; árbol inicialmente limpio. git ls-remote confirmó la misma base en main. Los cambios actuales no están publicados.
+Rama main, remoto origin en AlexC-0/gestion-documental-versiones. HEAD y main remoto coincidían; árbol inicialmente limpio. Los cambios nuevos no están publicados.
 
-## Alcance y entorno
+## Historia y conservación
 
-Se verifican inicio de sesión, alta privada con revisión 1, listado, detalle y descarga autorizada del original. Revisiones posteriores, historial y colaboración siguen pendientes.
+La preparación de presentación y ejemplos anterior a 6da7108 se publicó en esa base. Su documento de verificación se conserva íntegro en [history/verification-6da7108.md](history/verification-6da7108.md). Las evidencias iniciales de [EVIDENCE.md](EVIDENCE.md) no se han regenerado.
 
-Windows 10 19045, PowerShell 5.1, Git 2.56.1, Node.js 24.13.0, npm 11.6.2 y PostgreSQL real 17.12. Chromium 159.0.8154.6 headless aislado sobre Windows; no se utilizó el puente ni el Chrome personal. Los contextos, conexión CDP y procesos API de prueba propios se cerraron al terminar.
+Antes de instalar o migrar se guardó .local/revisions-review/before.json con los registros de documents, revisions, audit_events e idempotency de las bases de desarrollo y pruebas. Las revisiones incluyen un SHA-256 calculado por PostgreSQL sobre bytea. El contraste posterior comprueba cada registro anterior: UUID, metadatos, referencia vigente, bytes, evento y recibo. Se conservaron también la migración inicial y todos los fixtures.
 
-## Comandos ejecutados
+## Entorno real
+
+Windows 10, release 10.0.19045, x64; PowerShell 5.1; Git 2.56.1; Node.js v24.13.0; npm 11.6.2; PostgreSQL real 17.12. Los informes obtienen plataforma, release, arquitectura y Node desde el proceso.
+
+Chromium 159.0.8154.6 headless aislado sobre Windows. No se utilizó el puente ni el navegador personal. Los contextos, conexión CDP y procesos API de prueba propios se cerraron al terminar.
+
+## Comandos ejecutados y resultados
 
 | Comando | Resultado |
 | --- | --- |
-| git status --short; git branch --show-current; git remote -v; git rev-parse HEAD; git ls-remote origin refs/heads/main | Identidad, base publicada y ausencia inicial de cambios comprobadas |
-| npm.cmd ci | Correcto, 147 paquetes; 0 vulnerabilidades reportadas durante la instalación |
-| node scripts/fixtures.mjs | Cuatro ejemplos actuales generados; contenido real y metadatos comprobados; originales conservados |
-| npm.cmd run db:start | Clúster local existente arrancado, sin reinicializar ni borrar datos |
-| Consulta SQL de identidad previa | p13_test, p13_runtime, p13-documentos, propietario p13_owner |
-| npm.cmd run typecheck | API e interfaz correctas |
+| git status --short; git branch --show-current; git remote -v; git rev-parse HEAD; git ls-remote origin refs/heads/main | Identidad, base publicada y árbol inicial limpio comprobados |
+| node --env-file=.env scripts/conservation.mjs capture | Instantánea de conservación anterior a cambios de datos |
+| npm.cmd run db:stop; npm.cmd ci; npm.cmd run db:start | Parada limpia, 147 paquetes instalados, 0 vulnerabilidades reportadas y arranque conservando datos |
+| npm.cmd run db:test:prepare | Identidad de la base aislada verificada por el entorno; migración y seed aditivo correctos |
+| npm.cmd run db:migrate | Actualización compatible de la instalación local existente |
+| npm.cmd run typecheck | API y React correctos |
 | npm.cmd run build | API y frontend compilados correctamente |
-| npm.cmd run db:test:prepare | Migración comprobada y seed aditivo correctos en la base aislada |
-| npm.cmd run test:integration | 13/13 pruebas correctas, 0 fallos |
-| npm.cmd run test:ui | Presentación y recorrido funcional correctos |
-| node scripts/file-evidence.mjs | Manifiesto nuevo de bytes exactos y SHA-256, sin sobrescribir el histórico |
+| npm.cmd run test:integration | 24/24 correctas: 13 previas, 9 de revisiones y 2 de migración |
+| node --env-file=.env --import tsx --test --test-concurrency=1 tests/revisions.test.ts | 9/9 al ampliar el caso de clave repetida con bytes distintos |
+| npm.cmd run test:ui | Recorrido anterior y recorrido de revisiones correctos |
+| node --env-file=.env --import tsx tests/revisions-ui.ts | Recorrido final correcto tras mantener bloqueada la navegación hasta completar la operación |
+| node --env-file=.env scripts/conservation.mjs verify | Registros y archivos anteriores conservados |
+| node scripts/file-evidence.mjs | Nuevo manifiesto de bytes exactos y SHA-256, sin sobrescribir históricos |
 | git diff --check | Correcto |
 
-La primera consulta de base no pudo conectar porque PostgreSQL estaba detenido. Se arrancó el clúster propio conservando .local/pgdata y después se verificó la identidad antes de preparar o ejecutar pruebas.
+Las 13 pruebas previas mantienen sus casos; se actualizó únicamente la identificación de base y entorno del informe. Los ECONNRESET registrados al abortar deliberadamente cargas incompletas pertenecen a esas comprobaciones controladas.
 
-La integración comprueba rollback sin residuos, replay sin duplicados, conflicto 409, solicitudes concurrentes, límites multipart, los cuatro formatos actuales, sesión/CSRF, permisos e inmutabilidad SQL, persistencia tras reiniciar un proceso API, normalización y archivo de exactamente 10 MiB. Los ECONNRESET de las cuatro cargas abortadas son fallos controlados de esa prueba.
+## Migración
 
-## Evidencia visual actual
+002_revision_history.sql amplía las restricciones de evento y operación sin modificar filas previas. Añade UPDATE únicamente sobre documents.current_revision_id y updated_at. No concede UPDATE, DELETE ni TRUNCATE sobre revisiones, eventos o recibos; tampoco permite editar título, descripción o propietario.
 
-Resultado: .local/evidence/ui-48ee0df9-2100-4b96-8ea6-ae7427fa3b9c/ui.json.
-Integración: .local/evidence/integration-d5de8953-3909-4409-b590-9d140d6e0db7/integration.json.
+La migración inicial permanece en sus 3754 bytes y SHA-256 7810dd0001f8e49ff3499205c571c34dedfbd864155b6cca4b9a47ddf817bfbd. La migración nueva tiene 549 bytes y SHA-256 56e73fe23a717bbf9213d6815f1dc6d89ca466fbb1a50c0f81a3fc15c36a5e06. El histórico verification-6da7108.md conserva sus 7234 bytes y SHA-256 dd860464ad3c8d1e1b8a71e624c68473b8733144babc40db5a0c425518c2eaa2. Los hashes se calculan sobre bytes locales exactos; fuentes UTF-8 y LF, fixtures sin normalización.
 
-Título de pestaña y nombre accesible: Gestión documental. Marca visible: GD.
-Documento: f8ad550a-0ba3-4b8a-8948-d83402de450e; revisión 1.
-Fixture: tests/fixtures/muestra-color.png.
-Descarga: ui-descarga.png dentro de la carpeta de evidencia visual.
+Bases auxiliares creadas expresamente y conservadas:
 
-Comparación directa de bytes correcta: 540 bytes en ambos archivos y SHA-256 17644cd9ab1bba9ca8cac0886a7922360c15d12a58dcc0911fc9b225ce0fc09a. Sin sesión: 401. Otra cuenta: 404 en descarga y detalle, documento ausente del listado, sin binarios en la denegación.
+- p13_test_upgrade_286d9d7a: migración inicial, seed, documento/revisión/recibo reales, instantánea, migración incremental y comparación íntegra. Revisión 2 creada después sin alterar revisión 1 ni el recibo original.
+- p13_test_install_7f181e4f: instalación nueva con ambas migraciones, seed y recorrido de dos revisiones mediante servicios reales.
 
-Se perdió de forma controlada la respuesta de una subida real después del commit mediante CDP en etapa de respuesta. El reintento conservó la misma clave y devolvió el documento f859ebe5-772f-4f15-8217-d7493e482d19, con una única creación. Cierre de sesión comprobado: 401 posterior. Sin errores de ejecución de página ni desbordamiento horizontal a 375 px.
+Se verificaron nombre, propietario p13_owner, rol de ejecución p13_runtime y marcador persistido p13-documentos. No se utilizó SQLite ni persistencia en memoria. Cada repetición crea recursos nuevos con nombres explícitos; no se borran bases anteriores.
 
-El primer intento visual, conservado en .local/evidence/ui-2a4061a5-38d0-4aa8-a85d-7b012212fa86, encontró EPERM al leer inmediatamente la descarga. La lectura posterior funcionó. Se añadió un reintento acotado solo para EPERM/EBUSY del archivo; la ejecución válida necesitó un reintento y verificó los bytes reales. No se reintentan credenciales ni se ocultan otros errores.
+Evidencias: .local/evidence/migration-8048c6a9-2431-45a2-af0a-261fe10a16b1/migration.json y .local/evidence/migration-d5309245-283f-49f1-b7f8-a2ce72d40925/migration.json.
 
-## Ejemplos actuales
+## Integración
 
-El generador verifica UTF-8 estricto en el TXT. Del PDF vuelve a leer título, asunto, creador y productor, descomprime el flujo y contrasta el texto dibujado: Gestión documental y Documento de ejemplo. Título: Guía de archivo; creador y productor: Gestión documental. Las imágenes se decodifican y sus dimensiones son 24 × 16.
+La batería verifica:
 
-| Archivo | Bytes | SHA-256 |
-| --- | ---: | --- |
-| tests/fixtures/guia-archivo.txt | 106 | 943fe253548e4c864a0122ee73ac88727ac0bbb535656c014d1bc43a1166bb76 |
-| tests/fixtures/guia-archivo.pdf | 1283 | 7f42705d1eeaf68c03732002eb481f79bdaa652933225eb4214714548699d823 |
-| tests/fixtures/muestra-color.png | 540 | 17644cd9ab1bba9ca8cac0886a7922360c15d12a58dcc0911fc9b225ce0fc09a |
-| tests/fixtures/muestra-color.jpg | 529 | 9548f432990a972949a324bbf53ae5cbcb406d7aeb1f2c415b58bd63ed232ee5 |
+- Creación de revisión 2 e historial [2,1], campos completos y dos descargas exactas distintas.
+- Creación de 3 y replay de 2 con su clave y cuerpo originales: devuelve 2, mantiene 3 y conserva vigente, filas, eventos y recibos.
+- Misma clave con otro motivo o bytes distintos: 409 sin escrituras.
+- Dos cambios diferentes desde igual base: 201 y 409; solo se prepara otro envío después de consultar la vigente.
+- Dos reintentos concurrentes iguales: mismo resultado y una sola revisión, evento y recibo.
+- Fallo interno inducido después de revisión, vigente, evento y recibo, antes del commit: rollback completo y reintento legítimo correcto. Sin endpoint ordinario de fallo.
+- Historial, descargas y replay protegidos: 401 sin sesión/inactivo, 404 ajeno/inexistente.
+- Validación compartida de archivo, motivo y UUID de partida.
+- Permisos adicionales mínimos y cuatro cargas simultáneas compartidas.
 
-## Conservación de la base publicada
+Informe completo inicial: .local/evidence/integration-9e858b82-c727-4285-97d3-ce0d1b438902/integration.json.
+Informes nuevos: .local/evidence/revisions-aaeab337-2681-4902-99b9-638dbc075240/revisions.json y .local/evidence/revisions-3a7b43b0-0023-432e-81cb-11a83c47c49b/revisions.json.
 
-Los siguientes archivos coinciden byte a byte con 2248ed5. Las referencias presentes en originales históricos no se trasladan a los ejemplos actuales.
+## Interfaz
 
-| Archivo histórico | Bytes | SHA-256 |
-| --- | ---: | --- |
-| tests/fixtures/ejemplo.txt | 89 | 64c6eddbe485f10be75afdf9e561da625917021efbd37a3ec19fab7cb3382d71 |
-| tests/fixtures/ejemplo.pdf | 804 | 1c5f21b3b7e3443cba25df769309abcc3b5b048443e47943b6df102099188cb7 |
-| tests/fixtures/patron.png | 581 | 37c35a204bc2a8bb79085821c9189075ce76dafcaa19ccff1510f392f082bc06 |
-| tests/fixtures/patron.jpg | 443 | e28030e1ef2cb47c1a30f97e66def2498c7d39235d23181be9f7d363eef471c5 |
-| db/migrations/001_initial.sql | 3754 | 7810dd0001f8e49ff3499205c571c34dedfbd864155b6cca4b9a47ddf817bfbd |
-| docs/EVIDENCE.md | 10178 | 9fffacf30003a37be92b47709a59debf05cec939cf910efe3f91cc7108ae3d0f |
+Recorrido previo conservado: .local/evidence/ui-532aa312-211f-435d-98b8-434e0a6dc354/ui.json.
+Recorrido final de revisiones: .local/evidence/revisions-ui-eb3ee034-3edc-4ab4-9e9e-26dc528b11f2/revisions-ui.json.
+Una ejecución correcta anterior se conserva en .local/evidence/revisions-ui-cf6fcd5c-7c46-4cfe-b1dc-2f0ed8efa924.
 
-Criterio: SHA-256 de los bytes locales exactos, sin normalización previa. Fuentes UTF-8 sin BOM y LF; fixtures con -text para conservar también los saltos originales del TXT. Las evidencias locales existentes antes del trabajo se contrastan con .local/review-2026-12-10/before.json y no se sobrescriben.
+Documento final: c4d89452-3453-4ce9-84bc-c44d539db3a9.
 
-## Revisión editorial y compatibilidad
+| Descarga desde el mismo historial | UUID de revisión | Bytes | SHA-256 |
+| --- | --- | ---: | --- |
+| Revisión 1, PNG | 419ebafc-98b7-4314-a18c-2d11f666548a | 540 | 17644cd9ab1bba9ca8cac0886a7922360c15d12a58dcc0911fc9b225ce0fc09a |
+| Revisión 2, TXT | 01b79fb9-4f41-4510-b4b6-231dff5f3c53 | 106 | 943fe253548e4c864a0122ee73ac88727ac0bbb535656c014d1bc43a1166bb76 |
 
-Revisados README, AGENTS.md, docs, interfaz, mensajes de arranque, scripts, pruebas, nombres y contenido real de los ejemplos nuevos, capturas y salidas actuales. Revisión contextual sin coincidencias indebidas. Créditos, licencias y referencias técnicas legítimas se conservan.
+Ambas descargas se compararon directamente byte a byte con sus fixtures. Las peticiones del navegador usaron el UUID seleccionado, sin depender de la vigente.
 
-Se mantienen los consumidores SQL de p13, bases p13_dev/p13_test, roles p13_owner/p13_runtime, marcador p13-documentos, cookie p13_session y cabecera X-P13-Request. Se conservan los nombres técnicos de workspaces y recursos Compose: no se usan como marca pública. No hay cambios en contratos HTTP, autorización, transacciones, idempotencia ni migración aplicada. El mensaje de arranque y su expectativa de integración se actualizaron conjuntamente.
+Se interrumpió con CDP la respuesta de la subida real de revisión 2 después del commit. Se creó revisión 3 antes de pulsar Reintentar revisión pendiente. La interfaz devolvió 2, mostró 3 vigente y mantuvo todos los recuentos y updated_at. Misma clave en ambos envíos.
 
-## Pendiente
+Después se provocó una base obsoleta: se creó 4 por otra petición del mismo propietario y se envió desde la interfaz con base 3. Resultado 409, sin reenvío automático. Fue obligatorio consultar 4 antes de preparar y guardar 5. Historial final [5,4,3,2,1].
 
-Revisiones posteriores, historial, colaboración, edición de metadatos, búsqueda y auditoría consultable. Capacidad, despliegue productivo, restauración y alternativa Docker sin validar aquí. La publicación del código se distingue del funcionamiento local de la aplicación.
+Comprobados número, fecha, autor, motivo, nombre, tamaño, SHA-256 y distintivo de vigente. Sin sesión: 401; otra cuenta: 404 en historial y ambas descargas, sin documento en listado. Sin errores de ejecución de página ni desbordamiento a 375 px. El lector de artefactos necesitó dos reintentos acotados de lectura Windows; no reintenta credenciales.
+
+No hubo ensayos fallidos nuevos en esta ejecución. Se mantienen los fallos históricos y sus correcciones en los documentos y rutas anteriores.
+
+## Revisión editorial y límites
+
+Revisados archivos propios modificados y nuevos, nombres, interfaz, mensajes, ejemplos e informes. Se conservan licencias, créditos, contratos HTTP, identificadores técnicos compatibles y referencias históricas verificadas. Se conservan los nombres y contratos de cookie, cabecera, esquema, roles y marcador, y los bytes de los fixtures originales.
+
+El alcance sigue limitado al propietario. Colaboración, búsqueda, edición de metadatos y auditoría consultable quedan pendientes. Tampoco se acredita capacidad medida, despliegue productivo, restauración ni alternativa Docker. Publicación de código y funcionamiento local se distinguen expresamente.

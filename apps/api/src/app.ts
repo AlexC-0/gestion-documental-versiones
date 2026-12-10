@@ -12,6 +12,7 @@ import type { Config } from './config.js';
 import { HttpError } from './errors.js';
 import { csrf,equal,sha256,token,verifyPassword } from './security.js';
 import { receiveUpload,MAX_FILE } from './uploads.js';
+import {createRevision,history} from './revisions.js';
 import { audit,createDocument,download,metadataSQL,type Actor } from './documents.js';
 declare module 'fastify' { interface FastifyRequest { actor:Actor|null; correlation:string } }
 const uuid=z.uuid();
@@ -60,7 +61,7 @@ export async function buildApp(cfg:Config) {
   }
   if(mutating&&(!raw||typeof request.headers['x-csrf-token']!=='string'||!equal(request.headers['x-csrf-token'],csrf(raw,cfg.csrfSecret))))
    throw new HttpError(403,'La protección de sesión ha caducado. Recarga la página.');
-  if(request.method==='POST'&&request.url==='/api/documents') {
+  if(request.method==='POST'&&(request.url.split('?')[0]==='/api/documents'||/^\/api\/documents\/[^/]+\/revisions$/.test(request.url.split('?')[0]!))) {
    if(slots.size>=4) throw new HttpError(429,'Hay cuatro cargas en curso. Reintenta en unos segundos.');
    const length=Number(request.headers['content-length']??0);
    if(length>MAX_FILE+32768) throw new HttpError(413,'La carga supera el límite permitido.');
@@ -115,6 +116,24 @@ export async function buildApp(cfg:Config) {
    const result=await createDocument(pool,request.actor!,key.data.toLowerCase(),upload,request.correlation);
    return reply.code(201).send(result);
   } finally {slots.delete(request.id);}
+ });
+ app.get<{Params:{id:string}}>('/api/documents/:id/revisions',async(request)=>{
+  const id=uuid.safeParse(request.params.id);
+  if(!id.success) {
+   await audit(pool,'access.denied',request.actor!.id,null,null,request.correlation);
+   throw new HttpError(404,'Recurso no disponible.');
+  }
+  return history(pool,request.actor!,id.data.toLowerCase(),request.correlation);
+ });
+ app.post<{Params:{id:string}}>('/api/documents/:id/revisions',async(request,reply)=>{
+  try {
+   const id=uuid.safeParse(request.params.id);
+   if(!id.success)throw new HttpError(404,'Recurso no disponible.');
+   const key=uuid.safeParse(request.headers['idempotency-key']);
+   if(!key.success)throw new HttpError(400,'La carga requiere una clave de idempotencia UUID.');
+   const upload=await receiveUpload(request,'revision');
+   return reply.code(201).send(await createRevision(pool,request.actor!,id.data,key.data,upload,request.correlation));
+  }finally{slots.delete(request.id);}
  });
  app.get<{Params:{id:string;revision:string}}>('/api/documents/:id/revisions/:revision/download',async(request,reply)=>{
   const id=uuid.safeParse(request.params.id),revision=uuid.safeParse(request.params.revision);

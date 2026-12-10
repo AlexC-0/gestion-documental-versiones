@@ -2,34 +2,36 @@
 
 ## Propósito
 
-Conservar documentos originales, controlar sus revisiones y permitir acceso explícitamente autorizado en un equipo pequeño. Referencia orientativa: cientos de documentos y hasta 1 GiB de contenido total; no es una cuota ni una capacidad medida.
+Conservar documentos originales y sus revisiones, con acceso explícitamente autorizado. Referencia orientativa: cientos de documentos y hasta 1 GiB de contenido; no es una cuota ni una capacidad medida.
 
-## Funcionalidades implementadas
+## Implementado
 
-- Node.js/TypeScript, React/TypeScript y PostgreSQL real en un repositorio.
-- Inicio/cierre de sesión con dos cuentas ficticias, hash scrypt, cookie HttpOnly, SameSite Strict, caducidad de ocho horas y CSRF.
-- Documentos privados por propietario. Alta, listado paginado, detalle y descarga de una revisión concreta.
-- Archivo original en bytea: 1 byte a 10 MiB. PDF válido, TXT UTF-8, PNG y JPEG; coherencia de extensión, MIME y contenido.
-- Una carga de archivo por petición, máximo cuatro cargas simultáneas por proceso; campos, cabeceras multipart y cuerpo acotados.
-- Documento y revisión separados; primera revisión 1, referencia vigente con clave compuesta y revisión/evento inmutables.
-- Creación atómica e idempotente por usuario/operación/clave, con bloqueo transaccional PostgreSQL.
-- Comprobación de tamaño y SHA-256 antes de enviar cada descarga; auditoría interna de alta, autorización, denegación y errores de integridad.
-- Prevención de doble envío y conservación de la intención de carga ante errores de red, en memoria de la pestaña.
+- Node.js/TypeScript, React/TypeScript y PostgreSQL real.
+- Inicio/cierre de sesión, dos cuentas ficticias, scrypt, cookie HttpOnly/SameSite Strict, caducidad y CSRF.
+- Documentos privados por propietario: alta, listado, detalle, nuevas revisiones, historial y descarga.
+- PDF, TXT UTF-8, PNG y JPEG de 1 byte a 10 MiB. Un archivo por petición y máximo cuatro cargas simultáneas compartido entre altas y revisiones.
+- Documento y revisión separados. UUID y bytes originales conservados; revisiones y eventos inmutables.
+- Creación transaccional e idempotente por usuario, operación y clave.
+- Motivo obligatorio y UUID de revisión de partida al añadir una revisión.
+- Historial descendente con vigente, número, fecha, autor, motivo, archivo, tamaño y SHA-256.
+- Descarga por UUID de cualquier revisión, con integridad comprobada antes de enviar.
+- Conflicto 409 ante cambios distintos basados en la misma vigente; consulta y decisión explícita en interfaz antes de preparar otro envío.
+- Clave y cuerpo pendientes conservados en la pestaña ante fallos de red.
 
-La interfaz permite listar todos los documentos propios por páginas, crear y consultar, pero no editar ni compartir. Etiquetas se representan en el modelo y quedan vacías en la versión actual.
+## Aceptación
 
-## Criterios de aceptación
+El propietario puede abrir un documento existente, añadir una revisión con motivo, consultar todas sus revisiones y descargar dos archivos distintos desde ese mismo historial, comparando bytes y SHA-256.
 
-Recorrido desde interfaz: sesión → seleccionar fixture → cargar → confirmar revisión 1 → detalle → descargar → igualdad binaria, tamaño y SHA-256. La descarga sin sesión debe devolver 401. Otra cuenta debe recibir 404 en detalle/descarga y no descubrir el documento en listados. Los errores no contienen binarios.
+Después de crear revisión 2 y después 3, repetir la petición original de 2 devuelve 2, mantiene 3 vigente y conserva los recuentos. Misma clave con datos o bytes distintos produce 409. Dos cambios concurrentes distintos con igual base confirman uno y rechazan el otro con 409.
 
-Un fallo inducido tras las escrituras y antes del commit debe revertir todo y permitir reintento con la misma clave. El replay confirmado no añade documentos ni eventos; datos diferentes con esa clave producen 409. Deben comprobarse validación, persistencia tras reiniciar la API, migraciones/seed en base nueva, tipos, compilación y revisión editorial.
+Un fallo tras todas las escrituras y antes del commit revierte revisión, referencia vigente, evento y recibo. El reintento legítimo funciona. No hay un endpoint ordinario para inducir fallos.
 
-Resultados ejecutados y límites: [EVIDENCE.md](EVIDENCE.md).
+Sin sesión: 401. Documento ajeno o inexistente: 404 equivalente en historial y descarga, sin metadatos ni binarios. La migración incremental se verifica sobre documentos previos y en una instalación aislada nueva. Las 13 pruebas anteriores permanecen en la batería.
 
-## V1 completa pendiente
+Resultados: [VERIFICATION.md](VERIFICATION.md).
 
-Pendiente de implementar: revisiones posteriores, consulta del historial, edición de metadatos, permisos lector/editor, búsqueda por metadatos y auditoría consultable. No existen endpoints de esas capacidades en la versión actual.
+## Pendiente
 
-Política prevista: propietario consulta, descarga, edita y administra permisos; editor consulta, descarga, edita metadatos y añade revisiones; lector consulta historial y descarga. Sin permiso, sin acceso ni descubrimiento.
+Colaboración lector/editor, búsqueda, edición de metadatos y auditoría consultable. Las etiquetas siguen sin edición. No hay registro público ni administración de cuentas.
 
-La aceptación final de V1 requerirá dos revisiones, concurrencia de correcciones, colaboración, reinicio de PostgreSQL y restauración probada. No se han ejecutado esas baterías ni se declara cerrada V1.
+La aceptación global también requerirá restauración, reinicio de PostgreSQL, colaboración y capacidad operativa evaluada. No se declara cerrado el alcance global por haber implementado revisiones e historial.

@@ -1,57 +1,54 @@
 # Gestión documental
 
-Aplicación para iniciar sesión, guardar un documento privado con su primera revisión, consultar listado y detalle y descargar el archivo original con autorización. Los bytes se conservan en PostgreSQL bytea; cada descarga verifica tamaño y SHA-256.
+Aplicación para guardar documentos privados, añadir revisiones con motivo, consultar su historial y descargar exactamente el archivo de cualquier revisión. Incluye inicio y cierre de sesión, listado y detalle. Cada cuenta accede únicamente a sus documentos.
 
-Cada cuenta accede únicamente a sus documentos. La creación es transaccional e idempotente. Las revisiones posteriores, el historial y la colaboración están pendientes, junto con la edición de metadatos, búsqueda y auditoría consultable.
+Los bytes se conservan en PostgreSQL bytea y cada descarga verifica tamaño y SHA-256. Las altas de documento y revisión son transaccionales e idempotentes. La colaboración entre cuentas, la búsqueda y la edición de metadatos están pendientes.
 
-## Repositorio y ejecución local
+## Repositorio y funcionamiento local
 
-Repositorio publicado: [AlexC-0/gestion-documental-versiones](https://github.com/AlexC-0/gestion-documental-versiones). Base revisada: 2248ed5073d71af56899df7c8fc6882c54dc5eb2, rama main. Los cambios actuales son locales y no están publicados.
-
-Publicar el código en GitHub no arranca ni despliega la aplicación. La ejecución comprobada utiliza http://127.0.0.1:3013 en el equipo local.
+Repositorio: [AlexC-0/gestion-documental-versiones](https://github.com/AlexC-0/gestion-documental-versiones).
+Base publicada revisada: 6da71081cf1f2cec33e82a809ba7ba703ecd1506, rama main.
+Las nuevas revisiones y las verificaciones actuales son cambios locales sin publicar. Publicar código en GitHub no despliega la aplicación; el funcionamiento comprobado es local.
 
 ## Requisitos
 
-Windows 10 19045, PowerShell 5.1, Git 2.56.1, Node.js 24.13.0 y npm 11.6.2. PostgreSQL real 17.12 mediante binarios locales; React 19.3.1, Fastify 5.12.8, TypeScript 7.0.2 y Vite 8.4.2. Versiones exactas en package-lock.json.
+Windows 10 19045, PowerShell 5.1, Git 2.56.1, Node.js 24.13.0, npm 11.6.2 y PostgreSQL real 17.12. React 19.3.1, Fastify 5.12.8, TypeScript 7.0.2 y Vite 8.4.2; versiones fijadas en package-lock.json.
 
-Docker Compose es una alternativa preparada, sin validación ejecutada en este equipo. No se requieren servicios globales para la vía local comprobada.
+## Instalación o actualización
 
-## Instalación y arranque
-
-Desde la raíz, para una instalación nueva:
+En Windows, detener primero la API y el PostgreSQL propio antes de npm ci para liberar sus DLL. No borrar .local/pgdata.
 
 ```powershell
+# Solo si la instalación existente tiene PostgreSQL activo:
+npm.cmd run db:stop
 npm.cmd ci
-npm.cmd run db:setup
+npm.cmd run db:start
 npm.cmd run db:migrate
-npm.cmd run db:seed
-node scripts/fixtures.mjs
 npm.cmd run typecheck
 npm.cmd run build
 npm.cmd start
 ```
 
-En una instalación existente de Windows, detener primero la API y ejecutar npm.cmd run db:stop antes de npm ci para liberar las DLL. Los datos permanecen en .local/pgdata. Para arrancar de nuevo: npm.cmd run db:start y npm.cmd start. Abrir http://127.0.0.1:3013; Ctrl+C detiene la API.
+Para una instalación nueva, sustituir db:start por db:setup y ejecutar db:seed después de db:migrate. .env.example describe la configuración sin secretos. db:setup crea .env y .local/credentials.json si faltan. Las cuentas ficticias ana.demo y bruno.demo tienen contraseñas aleatorias en ese archivo local ignorado; el seed conserva las cuentas existentes.
 
-.env.example describe la configuración sin secretos. db:setup crea .env y .local/credentials.json si no existen. Las cuentas ficticias ana.demo y bruno.demo tienen contraseñas aleatorias consultables solo en ese archivo local ignorado. El seed guarda hashes scrypt y no sustituye cuentas existentes.
+Abrir http://127.0.0.1:3013. API e interfaz comparten origen; Ctrl+C detiene la API. Desarrollo con proxy: npm.cmd run dev, origen http://127.0.0.1:5174.
 
-Identificadores técnicos compatibles: bases p13_dev/p13_test, esquema p13, roles p13_owner/p13_runtime y marcador persistido p13-documentos. DATABASE_URL utiliza el rol de ejecución; MIGRATION_DATABASE_URL se reserva a instalación y migración. No borrar .local/pgdata ni compartir credenciales.
+La migración 002_revision_history.sql conserva los UUID, revisiones, bytes, eventos y recibos existentes. Amplía los valores de operación/evento y concede a ejecución UPDATE únicamente sobre current_revision_id y updated_at. La migración inicial no se modifica.
 
-Desarrollo con proxy: npm.cmd run dev, origen http://127.0.0.1:5174. Alternativa Docker: npm.cmd run db:setup -- --docker, seguida de migración y seed; no combinar ambas vías en el mismo puerto. Producción exige HTTPS, APP_ORIGIN correcto y COOKIE_SECURE=true; no hay despliegue productivo acreditado.
+Se conservan los identificadores técnicos de base, esquema, roles, marcador, cookie y cabeceras. No usar la cuenta de migración para atender peticiones. Docker sigue como alternativa preparada sin validación local; producción exige HTTPS, origen alineado y cookie Secure. No se acredita un despliegue productivo.
 
-## Ejemplos y demostración
+## Recorrido
 
-node scripts/fixtures.mjs genera guia-archivo.txt, guia-archivo.pdf y muestra-color.png/jpg en tests/fixtures. Comprueba contenido, formato y metadatos; conserva los cuatro originales históricos sin regenerarlos.
+1. Entrar y crear un documento con tests/fixtures/muestra-color.png.
+2. Abrir el detalle y el Historial de revisiones.
+3. En Añadir revisión, indicar motivo y seleccionar guia-archivo.txt. Guardar.
+4. Consultar número, fecha, autor, motivo, archivo, tamaño y SHA-256; la vigente aparece identificada.
+5. Descargar revisión 1 y revisión 2 desde sus botones. Cada petición usa el UUID de la revisión elegida.
+6. Si la base quedó obsoleta, consultar la vigente y decidir si se prepara el cambio sobre ella. El formulario no lo reenvía automáticamente.
 
-1. Entrar con ana.demo y cargar muestra-color.png con título y descripción opcional.
-2. Consultar la confirmación, revisión 1, detalle, tamaño y SHA-256.
-3. Descargar desde el botón y comparar directamente los bytes con el fixture.
-4. Cerrar sesión y entrar con bruno.demo: el documento no aparece y su detalle/descarga directa responden 404. Sin sesión, 401.
-5. La prueba visual simula una respuesta perdida después del commit y comprueba el reintento sin duplicado.
+Ante error de red se mantienen clave, archivo, motivo y base en la pestaña. Reintentar una operación confirmada devuelve su revisión, aunque una posterior ya sea vigente, sin cambiar esa vigencia ni duplicar filas. Una recarga o cierre de sesión pierde la intención local.
 
-## Verificación
-
-Con PostgreSQL propio activo, verificar primero la identidad de p13_test y ejecutar:
+## Verificación reproducible
 
 ```powershell
 npm.cmd run db:test:prepare
@@ -63,17 +60,19 @@ node scripts/file-evidence.mjs
 git diff --check
 ```
 
-Las pruebas se ejecutan secuencialmente y conservan sus datos ficticios. El navegador automatizado es Chromium aislado; no se conecta al Chrome personal. Si falta: node node_modules/@playwright/test/cli.js install chromium.
+Las pruebas verifican identidad y propiedad antes de usar PostgreSQL real. Integración conserva las 13 pruebas anteriores y añade revisiones y migración sobre datos previos y una instalación nueva. Las bases auxiliares tienen nombres propios y se conservan; no se borran datos para repetir pruebas.
 
-Cada ejecución guarda resultados locales en una ruta nueva. [Verificación actual](docs/VERIFICATION.md), [estado](docs/STATUS.md) y [evidencias históricas de 2248ed5](docs/EVIDENCE.md) se distinguen expresamente.
+La interfaz se prueba en Chromium aislado del proyecto. Si falta: node node_modules/@playwright/test/cli.js install chromium. Los informes detectan sistema y navegador reales y cada ejecución guarda evidencia en una ruta nueva.
 
-## Código y alcance
+Resultados actuales: [VERIFICATION.md](docs/VERIFICATION.md). Preparación anterior a 6da7108: [histórico](docs/history/verification-6da7108.md). Evidencias iniciales: [EVIDENCE.md](docs/EVIDENCE.md).
 
-- apps/web/src/main.tsx: formularios, listado, detalle y descarga.
-- apps/api/src/app.ts: rutas, sesiones, CSRF y límites HTTP.
-- apps/api/src/uploads.ts: campos, formatos, tamaño y SHA-256.
-- apps/api/src/documents.ts: autorización, transacción, idempotencia y descarga.
-- db/migrations/001_initial.sql: relaciones, revisión inicial inmutable y permisos.
-- scripts/fixtures.mjs: ejemplos actuales y conservación de originales.
+## Código
 
-[Alcance](docs/PROJECT_BRIEF.md) · [API](docs/API.md) · [Decisiones](docs/DECISIONS.md).
+- apps/api/src/revisions.ts: transacción, replay antes de base obsoleta e historial autorizado.
+- apps/api/src/uploads.ts: validación compartida de archivos y campos.
+- apps/api/src/documents.ts: alta original y descarga por UUID, sin cambios de contrato.
+- apps/web/src/RevisionHistory.tsx: historial, descarga y formulario de revisión.
+- db/migrations/002_revision_history.sql: ampliación compatible de permisos y restricciones.
+- scripts/conservation.mjs: instantánea y contraste de registros previos, guardados localmente.
+
+[Estado](docs/STATUS.md) · [API](docs/API.md) · [Alcance](docs/PROJECT_BRIEF.md) · [Decisiones](docs/DECISIONS.md).

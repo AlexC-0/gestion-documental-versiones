@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {environment} from '../scripts/environment.mjs';
 import { chromium } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { readFileSync,writeFileSync,mkdirSync } from 'node:fs';
@@ -44,14 +45,14 @@ try {
  await page.getByRole('heading',{name:'Mis documentos.'}).waitFor();
  await page.getByLabel('Título',{exact:true}).fill(title);
  await page.getByLabel('Descripción').fill('Fixture binario ficticio, sin datos personales.');
- await page.locator('input[type=file]').setInputFiles(resolve('tests/fixtures/muestra-color.png'));
+ await page.getByRole('form',{name:'Nuevo documento',exact:true}).locator('input[type=file]').setInputFiles(resolve('tests/fixtures/muestra-color.png'));
  await page.getByRole('button',{name:'Guardar primera revisión'}).click();
  await page.getByRole('status').filter({hasText:'Documento creado'}).waitFor();
  await page.getByRole('heading',{name:title,exact:true}).waitFor();
  const notice=await page.getByRole('status').filter({hasText:'Documento creado'}).innerText();
  const id=notice.match(/[0-9a-f]{8}-[0-9a-f-]{27}/)![0];
  await page.getByText('REVISIÓN VIGENTE · 1',{exact:true}).waitFor();
- await page.getByText(sha256(original),{exact:true}).waitFor();
+ await page.getByText(sha256(original),{exact:true}).first().waitFor();
  const downloadEvent=page.waitForEvent('download');await page.getByRole('button',{name:'Descargar archivo'}).click();
  const dl=await downloadEvent;assert.equal(await dl.failure(),null);
  await dl.saveAs(evidenceDir+'/ui-descarga.png');
@@ -81,7 +82,7 @@ try {
  });
  await cdp.send('Fetch.enable',{patterns:[{urlPattern:base+'/api/documents',requestStage:'Response'}]});
  await page.getByLabel('Título',{exact:true}).fill(retryTitle);
- await page.locator('input[type=file]').setInputFiles(resolve('tests/fixtures/muestra-color.png'));
+ await page.getByRole('form',{name:'Nuevo documento',exact:true}).locator('input[type=file]').setInputFiles(resolve('tests/fixtures/muestra-color.png'));
  await page.getByRole('button',{name:'Guardar primera revisión'}).click();
  await loss;
  await page.getByRole('alert').filter({hasText:'No se pudo conectar con el servidor'}).waitFor();
@@ -108,6 +109,6 @@ try {
  const anonymous=await browser.newContext();assert.equal((await anonymous.request.get(base+downloadPath)).status(),401);await anonymous.close();
  await page.getByRole('button',{name:'Cerrar sesión'}).click();await page.getByRole('heading',{name:'Iniciar sesión'}).waitFor();
  assert.equal((await context.request.get(base+downloadPath)).status(),401);assert.deepEqual(errors,[]);
- const result={baseline:'2248ed5073d71af56899df7c8fc6882c54dc5eb2',evidenceDirectory:evidenceDir,presentation:{title:await page.title(),brand:'GD',accessibleName:'Gestión documental'},environment:'Windows 10; Chromium aislado headless; sin puente a Chrome personal',browser:browser.version(),database:'p13_test',document:id,revision:1,fixture:'tests/fixtures/muestra-color.png',download:evidenceDir+'/ui-descarga.png',size:original.length,sha256:sha256(original),bytesEqual:actual.equals(original),anonymous:401,otherAccount:404,otherDetail:404,otherListHidden:true,logout:401,mobileOverflow:false,downloadReadRetries,pageErrors:errors,lostResponseAfterCommit:{simulated:true,sameKey:true,documents:1,id:committed!.id}};
+ const result={baseline:'6da71081cf1f2cec33e82a809ba7ba703ecd1506',evidenceDirectory:evidenceDir,presentation:{title:await page.title(),brand:'GD',accessibleName:'Gestión documental'},environment:environment(),browser:{name:'Chromium aislado',version:browser.version(),headless:true},database:'p13_test',document:id,revision:1,fixture:'tests/fixtures/muestra-color.png',download:evidenceDir+'/ui-descarga.png',size:original.length,sha256:sha256(original),bytesEqual:actual.equals(original),anonymous:401,otherAccount:404,otherDetail:404,otherListHidden:true,logout:401,mobileOverflow:false,downloadReadRetries,pageErrors:errors,lostResponseAfterCommit:{simulated:true,sameKey:true,documents:1,id:committed!.id}};
  writeFileSync(evidenceDir+'/ui.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
 }finally{await context.close();await browser.close();await app.close();}

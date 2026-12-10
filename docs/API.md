@@ -28,3 +28,17 @@ Formato de error: {error:mensaje}. 400 campos o clave no válidos/archivo vacío
 Formatos: application/pdf con extensión pdf y análisis PDF; text/plain con txt y UTF-8 estricto; image/png con png; image/jpeg con jpg/jpeg. Firma y decodificación coherentes en formatos binarios. No se transforman bytes. PDF cifrado o inválido e imágenes que excedan los límites de decodificación se rechazan.
 
 Las claves UUID se normalizan a minúsculas. No se exponen sesiones, hashes de contraseñas, huellas internas de idempotencia ni trazas SQL. El token CSRF es un mecanismo de protección de petición, no una identidad.
+
+## Revisiones e historial
+
+Los contratos anteriores de alta, listado, detalle y descarga se conservan.
+
+POST /documents/:id/revisions requiere sesión del propietario, Origin, X-P13-Request: 1, X-CSRF-Token e Idempotency-Key UUID. Multipart con file, reason obligatorio (1–500 caracteres) y base_revision_id (UUID de la revisión de partida). Reutiliza formatos, límites y validación del alta. La clave y los UUID se normalizan a minúsculas; el motivo normaliza NFC, saltos y espacios exteriores.
+
+Respuesta confirmada: 201 {id,revision_id,revision}, donde id es el documento y revision es el número asignado. La revisión, cambio de vigente, evento revision.created y recibo se confirman en una sola transacción. El ámbito de clave es actor/operación revision.create; la huella incluye documento, base, motivo, nombre, MIME, tamaño y SHA-256.
+
+Después de comprobar la autorización se reconoce el recibo antes de comparar la base. Repetir revisión 2 después de crear 3 devuelve 2 sin mover la vigente. Clave confirmada con datos diferentes: 409. Sin recibo previo y base distinta de la vigente: 409. Dos cambios distintos basados en la misma vigente producen uno confirmado y otro 409. La interfaz consulta la vigente antes de permitir preparar otra solicitud; nunca cambia la base ni reenvía automáticamente.
+
+GET /documents/:id/revisions devuelve 200 {document_id,current_revision_id,revisions:[...]}. Orden descendente por number. Cada revisión contiene id, number, created_at, author:{id,username}, reason, filename, mime, size, sha256 y current. No contiene bytes ni información de sesión.
+
+La descarga de cualquier revisión mantiene GET /documents/:id/revisions/:revision/download; revision es su UUID, no su número ni la referencia vigente. Historial y descargas: 401 sin sesión y 404 genérico equivalente si ajeno o inexistente.

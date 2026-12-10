@@ -7,7 +7,7 @@
 - En Windows, detener el PostgreSQL propio antes de npm ci para liberar sus DLL. Conservar .local/pgdata.
 - PostgreSQL real. Verificar base de pruebas, propietario, rol y marcador antes de preparar o ejecutar pruebas. No borrar bases, volúmenes o datos para repetirlas.
 - Conservar el esquema p13, bases p13_dev/p13_test, roles p13_owner/p13_runtime, marcador p13-documentos, cookie p13_session y cabecera X-P13-Request. Revisar los consumidores antes de renombrar cualquier identificador técnico.
-- Conservar la migración aplicada y los cuatro fixtures históricos por bytes y SHA-256. Los ejemplos actuales usan nombres funcionales y archivos nuevos.
+- Conservar las migraciones aplicadas y los cuatro fixtures históricos por bytes y SHA-256. Los ejemplos actuales usan nombres funcionales y archivos nuevos.
 - No sobrescribir evidencias históricas; cada ejecución genera resultados en una ruta nueva.
 - Secretos, credenciales y sesiones solo en configuración local ignorada. Usar cuentas ficticias; seed aditivo.
 - Autorizar en servidor antes del replay. Crear documento, revisión, referencia, evento y resultado idempotente en un único cliente y transacción.
@@ -15,5 +15,8 @@
 - Recibir y validar bytes con límites antes de abrir la transacción. No recodificar contenido.
 - Navegador personal: verificar primero la ventana autorizada de Gestión documental. En pruebas aisladas, registrar sistema y navegador reales y cerrar solo procesos y conexiones propios.
 - Registrar comprobaciones ejecutadas y pendientes por separado, con comandos y resultados; conservar ensayos fallidos corregidos.
-- Usar Gestión documental como nombre público y nombres del dominio para describir funcionalidades y cambios. Mantener las revisiones posteriores, el historial y la colaboración como pendientes.
+- Usar Gestión documental como nombre público y nombres del dominio para describir funcionalidades y cambios. Revisiones e historial implementados; colaboración, búsqueda y edición de metadatos pendientes.
 - Documenta objetivos, configuración, funcionalidades, decisiones, comprobaciones y limitaciones con redacción técnica directa. Excluye relatos de conversaciones, asignaciones personales, firmas automáticas y detalles internos de elaboración.
+- Para añadir revisiones: autorizar, bloquear clave por actor/operación, bloquear documento del propietario, releer sesión y resolver recibo antes de validar la base vigente. No reabrir ni modificar revisiones anteriores.
+- Confirmar revisión, referencia vigente, evento y recibo en una sola transacción. Ante base obsoleta: 409 y decisión explícita después de consultar la vigente.
+- Las pruebas de migración usan bases propias p13_test_upgrade_<uuid> y p13_test_install_<uuid>; verificar identidad y conservar sus evidencias. No borrar ni reutilizar recursos ajenos.
