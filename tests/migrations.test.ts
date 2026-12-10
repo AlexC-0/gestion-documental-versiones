@@ -57,7 +57,7 @@ for(const mode of ['upgrade','install'])test('Migración '+(mode==='upgrade'?'so
   assert.deepEqual((await runtime.query('SELECT content FROM p13.revisions WHERE id=$1',[first.revision_id])).rows[0].content,original);
   const receipt=(await runtime.query("SELECT document_id,revision_id FROM p13.idempotency WHERE actor_id=$1 AND operation='document.create' AND key=$2",[actor.id,key])).rows[0];
   assert.deepEqual(receipt,{document_id:first.id,revision_id:first.revision_id});
-  const result={baseline:'79f121856d04d9425997f0f07f7035e267c99674',environment:environment(),database:name,mode,originalDocument:first.id,originalRevision:first.revision_id,originalBytes:original.length,originalSha256:sha256(original),preservedRows:true,seedPreserved:true,newRevision:second.revision,migrations:(await owner.query('SELECT name,sha256 FROM public.p13_migrations ORDER BY name')).rows};
+  const result={baseline:'592991c561f095290af63a247ade8cc71a9d86bb',environment:environment(),database:name,mode,originalDocument:first.id,originalRevision:first.revision_id,originalBytes:original.length,originalSha256:sha256(original),preservedRows:true,seedPreserved:true,newRevision:second.revision,migrations:(await owner.query('SELECT name,sha256 FROM public.p13_migrations ORDER BY name')).rows};
   writeFileSync(directory+'/migration.json',JSON.stringify(result,null,2)+'\n');
   console.log('Migración verificada; base conservada: '+name+'; evidencia: '+directory);
  }finally{await runtime.end();await owner.end();}

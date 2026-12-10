@@ -1,20 +1,20 @@
 # Gestión documental
 
-Aplicación para documentos privados y compartidos, con revisiones, historial y descarga exacta de cada archivo. Incluye inicio/cierre de sesión, listado y detalle. Cada documento nace privado; solo su propietario administra los accesos.
+Aplicación para documentos privados y compartidos, con revisiones, historial y descarga exacta de cada archivo. Incluye inicio/cierre de sesión, listado, detalle, edición de metadatos, búsqueda y actividad. Cada documento nace privado; solo su propietario administra los accesos.
 
 | Permiso | Capacidades |
 | --- | --- |
-| Propietario | Consultar, descargar, añadir revisiones y administrar accesos |
-| Editor | Consultar, descargar y añadir revisiones |
+| Propietario | Consultar, descargar, añadir revisiones, editar metadatos, administrar accesos y consultar actividad |
+| Editor | Consultar, descargar, añadir revisiones y editar metadatos |
 | Lector | Consultar detalle e historial y descargar |
 
-El listado distingue documentos propios y compartidos y muestra el permiso efectivo. Las revisiones y la auditoría permanecen inmutables. La búsqueda documental y la edición de metadatos están pendientes.
+El listado distingue documentos propios y compartidos y muestra el permiso efectivo. Las revisiones y la auditoría permanecen inmutables. El archivo permite buscar por título/descripción y filtrar por etiquetas y propiedad.
 
 ## Repositorio y ejecución local
 
 Repositorio: [AlexC-0/gestion-documental-versiones](https://github.com/AlexC-0/gestion-documental-versiones).
-Base publicada revisada: 79f121856d04d9425997f0f07f7035e267c99674, rama main.
-La preparación anterior de revisiones e historial quedó publicada en esa base. Los cambios de colaboración actuales son locales, sin publicar. Publicar código en GitHub no despliega la aplicación.
+Base publicada revisada: 592991c561f095290af63a247ade8cc71a9d86bb, rama main.
+La preparación anterior de colaboración quedó publicada en esa base. Los cambios actuales de organización y consulta son locales, sin publicar. Publicar código en GitHub no despliega la aplicación.
 
 ## Requisitos e instalación
 
@@ -66,12 +66,20 @@ node scripts/file-evidence.mjs
 git diff --check
 ```
 
-Se conservan las 24 pruebas anteriores y se añaden 12 de colaboración. Las pruebas usan PostgreSQL real, cuentas ficticias, bases auxiliares propias y Chromium aislado. No borran datos para repetir pruebas. Cada evidencia utiliza una ruta nueva.
+Se conservan las 36 pruebas anteriores y se añaden 14 de organización y consulta. Las pruebas usan PostgreSQL real, cuentas ficticias, bases auxiliares propias y Chromium aislado. No borran datos para repetir pruebas. Cada evidencia utiliza una ruta nueva.
 
-[Estado](docs/STATUS.md) · [Verificación actual](docs/VERIFICATION.md) · [Preparación publicada en 79f1218](docs/history/verification-79f1218.md) · [API](docs/API.md) · [Decisiones](docs/DECISIONS.md) · [Alcance](docs/PROJECT_BRIEF.md).
+[Estado](docs/STATUS.md) · [Verificación actual](docs/VERIFICATION.md) · [Verificación publicada en 592991c](docs/history/verification-592991c.md) · [API](docs/API.md) · [Decisiones](docs/DECISIONS.md) · [Alcance](docs/PROJECT_BRIEF.md).
 
 ## Límites
 
 No hay notificación push: las vistas abiertas se actualizan con foco, actualización explícita o respuesta del servidor. La revocación no retira archivos ya descargados ni cancela una descarga autorizada previamente. El selector muestra cuentas activas habilitadas para autenticarse, sin exponer presencia, sesiones ni credenciales.
 
-Edición de metadatos, búsqueda documental y auditoría consultable siguen pendientes, junto con restauración, capacidad medida y validación productiva. El cierre global permanece abierto.
+Las comprobaciones de restauración, capacidad medida, instalación operativa y validación productiva siguen pendientes. El cierre global permanece abierto.
+
+## Organizar y consultar
+
+Desde el detalle, propietario y editor pueden cambiar título, descripción y etiquetas sin sustituir el archivo. Las etiquetas se separan por comas, normalizan minúsculas y no se duplican. La edición mantiene una versión propia; ante 409 conserva el borrador y exige consultar los metadatos actuales antes de decidir otro envío. Ante pérdida de respuesta, la misma clave y el mismo cuerpo recuperan la operación confirmada sin repetir auditoría. Mantén abierta la pestaña hasta resolverla; recargar o cerrar sesión pierde la intención local.
+
+La búsqueda usa texto literal sobre título o descripción, sin distinguir mayúsculas y conservando acentos. %, _ y barra inversa no son comodines. Todas las etiquetas elegidas, el texto y el filtro propios/compartidos se combinan con AND. Cambiar criterios vuelve a la primera página; Limpiar filtros los elimina. Los resultados y recuentos se calculan solo sobre documentos accesibles. Una respuesta antigua que llegue tarde no reemplaza los resultados actuales.
+
+Actividad del documento muestra al propietario fecha, actor, acción y los detalles pertinentes de revisiones, metadatos y accesos, con paginación. Lectores y editores mantienen su historial de revisiones; la actividad administrativa completa no se comparte. Descarga autorizada acredita permiso de descarga, no recepción completa.

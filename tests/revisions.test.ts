@@ -13,7 +13,7 @@ import {assertTestDatabase,login,multipart} from './helpers.js';
 let app:Awaited<ReturnType<typeof buildApp>>,base:string,pool:pg.Pool,owner:pg.Pool,ana:Awaited<ReturnType<typeof login>>,bruno:typeof ana;
 const png=readFileSync('tests/fixtures/muestra-color.png'),txt=readFileSync('tests/fixtures/guia-archivo.txt');
 const run=randomUUID(),directory='.local/evidence/revisions-'+run;
-const evidence:Record<string,unknown>={baseline:'79f121856d04d9425997f0f07f7035e267c99674',environment:environment(),run};
+const evidence:Record<string,unknown>={baseline:'592991c561f095290af63a247ade8cc71a9d86bb',environment:environment(),run};
 type Receipt={id:string;revision_id:string;revision:number};
 let first:Receipt,second:Receipt,third:Receipt,secondKey:string;
 const headers=(a=ana)=>({Cookie:a.cookie,Origin:base,'X-P13-Request':'1','X-CSRF-Token':a.csrf});
@@ -121,16 +121,17 @@ test('Validación de motivo, base y archivo sin crear filas parciales',async()=>
  ] as const)assert.equal((await post(doc.id,basis,randomUUID(),reason,bytes,name,mime)).status,status);
  assert.deepEqual(await counts(doc.id),before);evidence.validation=true;
 });
-test('Permisos adicionales limitados a la referencia vigente y su fecha',async()=>{
+test('Permisos de cabecera limitados a revisión vigente, fecha y metadatos',async()=>{
  const permissions=(await pool.query(`SELECT
   has_column_privilege(current_user,'p13.documents','current_revision_id','UPDATE') pointer,
   has_column_privilege(current_user,'p13.documents','updated_at','UPDATE') timestamp,
   has_column_privilege(current_user,'p13.documents','title','UPDATE') title,
+  has_column_privilege(current_user,'p13.documents','owner_id','UPDATE') owner,
   has_table_privilege(current_user,'p13.revisions','UPDATE,DELETE,TRUNCATE') revisions,
   has_table_privilege(current_user,'p13.audit_events','UPDATE,DELETE,TRUNCATE') events,
   has_table_privilege(current_user,'p13.idempotency','UPDATE,DELETE,TRUNCATE') receipts`)).rows[0];
- assert.deepEqual(permissions,{pointer:true,timestamp:true,title:false,revisions:false,events:false,receipts:false});
- await assert.rejects(pool.query('UPDATE p13.documents SET title=title WHERE false'),(e:any)=>e.code==='42501');
+ assert.deepEqual(permissions,{pointer:true,timestamp:true,title:true,owner:false,revisions:false,events:false,receipts:false});
+ await assert.rejects(pool.query('UPDATE p13.documents SET owner_id=owner_id WHERE false'),(e:any)=>e.code==='42501');
  evidence.permissions=permissions;
 });
 test('Las cargas de revisiones comparten el máximo de cuatro cargas por proceso',async()=>{

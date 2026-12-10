@@ -2,39 +2,37 @@
 
 ## Propósito
 
-Conservar documentos originales y sus revisiones, con acceso controlado. Referencia orientativa: cientos de documentos y hasta 1 GiB de contenido; no es una cuota ni una capacidad medida.
+Conservar documentos originales y sus revisiones, organizarlos mediante metadatos y localizar únicamente los que cada cuenta puede consultar. Referencia orientativa: cientos de documentos y hasta 1 GiB de contenido; no es una cuota ni una capacidad medida.
 
 ## Implementado
 
 - Node.js/TypeScript, React/TypeScript y PostgreSQL real.
-- Inicio/cierre de sesión con tres cuentas ficticias, scrypt, cookie HttpOnly/SameSite Strict, caducidad y CSRF.
-- Documentos inicialmente privados; propietario fijo que administra los accesos.
-- Un permiso vigente por documento y destinatario: lector o editor.
-- Propietario: consulta, descarga, revisiones y gestión de accesos. Editor: consulta, descarga y revisiones. Lector: consulta detalle/historial y descarga.
-- Listado de propios y compartidos con permiso efectivo, detalle e historial común.
-- Concesión, cambio y revocación transaccionales, con auditoría inmutable del destinatario y valores anterior/nuevo.
-- Selector de cuentas activas por prefijo, mínimo dos caracteres y máximo diez coincidencias; solo identificador y nombre de cuenta.
-- Archivos PDF, TXT UTF-8, PNG y JPEG de 1 byte a 10 MiB. Una carga por petición y máximo cuatro cargas simultáneas compartido entre altas y revisiones.
-- Revisiones y eventos inmutables; UUID y bytes originales conservados.
-- Alta de documento y revisión transaccional e idempotente por actor, operación y clave.
-- Motivo y base obligatorios, conflicto de revisión 409 y decisión explícita antes de preparar otro envío.
-- Historial descendente y descarga por UUID, con verificación de tamaño y SHA-256.
-- Autorización en servidor, repetida dentro de la transacción y antes del commit/replay.
+- Inicio/cierre de sesión con cuentas ficticias, scrypt, cookie HttpOnly/SameSite Strict, caducidad y CSRF.
+- Alta inicialmente privada, propietario fijo, listado y detalle. Archivos PDF, TXT UTF-8, PNG y JPEG de hasta 10 MiB.
+- Revisiones inmutables con motivo y base, historial común y descarga exacta por UUID con comprobación SHA-256.
+- Lector consulta y descarga; editor también añade revisiones y edita metadatos; propietario además administra accesos y consulta actividad completa.
+- Concesión, cambio y revocación transaccionales y auditados. Selector de cuentas activas acotado y con datos mínimos.
+- Título, descripción y etiquetas normalizados, con límites explícitos y etiquetas sin duplicados. Presentes en listado y detalle.
+- Edición optimista con versión propia: conflicto 409, consulta explícita y conservación del borrador; reintentos idempotentes tras pérdida de respuesta.
+- Metadatos, versión, evento, detalle anterior/nuevo y recibo confirmados en una transacción. No altera bytes, nombres ni revisión vigente.
+- Búsqueda literal por título/descripción y filtros de todas las etiquetas y de propiedad, combinados con AND. Paginación y orden estable; autorización SQL anterior a recuentos y páginas.
+- Estados de carga, archivo vacío, búsqueda sin coincidencias y error; limpieza de filtros, reinicio de página y descarte de respuestas tardías.
+- Actividad paginada exclusiva del propietario, con eventos históricos y anexos inmutables de revisiones, metadatos y accesos.
 
-## Aceptación
+## Criterios de aceptación funcional
 
-El propietario comparte con lector y editor, cambia sus niveles y revoca. El lector consulta y descarga pero no escribe ni comparte. El editor añade revisiones pero no administra accesos. Todos consultan las mismas revisiones y descargan bytes originales.
+El propietario y el editor editan; lector no escribe y cuenta revocada no recupera operaciones confirmadas. La autorización se resuelve en servidor y dentro de la transacción, tras esperar y antes de commit/replay. Una revocación o reducción confirmada antes de la edición pendiente la deniega.
 
-Una cuenta sin acceso recibe 404 equivalente al recurso inexistente y no descubre el documento en listados. Sin sesión: 401. La revocación o reducción se aplica también al replay de una clave confirmada.
+Dos ediciones distintas con la misma base producen una confirmada y otra 409. Recuperar un recibo antiguo no revierte metadatos posteriores ni duplica auditoría. El rollback no deja campos, versiones, eventos o recibos parciales. Las versiones de metadatos y del archivo son independientes.
 
-Revisión y revocación comparten bloqueo de cabecera. Si la revocación confirma primero, la revisión pendiente queda denegada; si confirma primero la reducción a lector, no puede escribir. Si la revisión bloquea primero puede confirmar antes de la revocación, que deniega las solicitudes posteriores.
+Texto, etiquetas y propiedad no exponen títulos, etiquetas ni cantidades de documentos ajenos. El propietario consulta su actividad; lector y editor reciben 403 en esa consulta y conservan historial. Sin acceso: mismo 404 que inexistente; sin sesión: 401.
 
-Se mantienen el replay de revisión 2 después de crear 3 sin mover la vigente, el conflicto por datos distintos y el rollback completo. Se conservan las 24 pruebas previas. La migración se verifica sobre revisiones y recibos anteriores, manteniendo privados los documentos sin concesión explícita.
+La migración incremental se comprueba sobre datos previos con colaboración y en instalación nueva. Se conservan las 36 pruebas anteriores, adaptando únicamente la expectativa de los permisos SQL de metadatos ahora necesarios, y se añaden 14 comprobaciones significativas. Los recorridos visuales anteriores se mantienen.
 
-Resultados: [VERIFICATION.md](VERIFICATION.md).
+Resultados ejecutados y evidencias: [VERIFICATION.md](VERIFICATION.md).
 
-## Pendiente y límites
+## Aceptación operativa pendiente
 
-Búsqueda documental, edición de metadatos, edición de etiquetas y auditoría consultable. No hay registro público ni plataforma de administración de cuentas.
+Restauración comprobada desde respaldo, medición de capacidad, instalación y arranque reproducibles de producción, HTTPS/cookie Secure y aceptación del despliegue. La alternativa Docker no se ha validado en este entorno. El cierre global de V1 permanece pendiente de esas comprobaciones; no se confunde código publicado con servicio desplegado.
 
-La aceptación global sigue pendiente de funcionalidades y verificaciones operativas restantes: restauración, capacidad y despliegue productivo. No hay notificación push ni retirada de copias descargadas.
+No hay administración pública de usuarios, antivirus, notificación push ni retirada de copias descargadas. Las intenciones pendientes solo viven en la pestaña. La paginación offset puede desplazarse con altas concurrentes entre páginas. No se afirma migración sin bloqueo ni rendimiento a escala productiva.

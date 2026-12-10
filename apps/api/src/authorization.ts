@@ -17,7 +17,7 @@ export async function requirePermission(c:Pool|PoolClient,actor:Actor,document:L
   (await c.query('SELECT permission FROM p13.document_access WHERE document_id=$1 AND recipient_id=$2',[document.id,actor.id])).rows[0]?.permission;
  if(!permission)throw new HttpError(404,'Recurso no disponible.');
  if(required==='owner'&&permission!=='owner')throw new HttpError(403,'Solo el propietario puede administrar los accesos.');
- if(required==='edit'&&permission==='reader')throw new HttpError(403,'Tu acceso es de lector. No puedes añadir revisiones.');
+ if(required==='edit'&&permission==='reader')throw new HttpError(403,'Tu acceso es de lector. No puedes modificar el documento.');
  return permission;
 }
 export async function lockDocument(c:PoolClient,actor:Actor,id:string,required:'read'|'edit'|'owner',write=true) {

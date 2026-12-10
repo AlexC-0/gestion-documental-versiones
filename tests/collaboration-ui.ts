@@ -127,7 +127,7 @@ try {
  assert.equal((await anonymous.request.get(base+'/api/documents/'+id+'/revisions')).status(),401);
  assert.equal((await anonymous.request.get(base+'/api/documents/'+id+'/revisions/'+initial.revision_id+'/download')).status(),401);
  assert.deepEqual(errors,[]);
- const result={baseline:'79f121856d04d9425997f0f07f7035e267c99674',environment:environment(),browser:{name:'Chromium aislado',version:browser.version(),headless:true},document:id,downloads,sameHistory:true,reader:{revisionForm:false,manage:false},editor:{revision:2,manage:403,downgradedToReader:403,formRemoved:true},revocation:{knownUuid:404,hidden:true,viewCleared:true},ownerRetainsControl:true,anonymous:401,readRetries,pageErrors:errors};
+ const result={baseline:'592991c561f095290af63a247ade8cc71a9d86bb',environment:environment(),browser:{name:'Chromium aislado',version:browser.version(),headless:true},document:id,downloads,sameHistory:true,reader:{revisionForm:false,manage:false},editor:{revision:2,manage:403,downgradedToReader:403,formRemoved:true},revocation:{knownUuid:404,hidden:true,viewCleared:true},ownerRetainsControl:true,anonymous:401,readRetries,pageErrors:errors};
  writeFileSync(directory+'/collaboration-ui.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify({directory,...result},null,2));
 }catch(error){writeFileSync(directory+'/failure.json',JSON.stringify({stage,environment:environment(),error:error instanceof Error?error.message:String(error)},null,2)+'\n');throw error;}
 finally{for(const context of contexts)await context.close();await browser.close();await app.close();}

@@ -19,8 +19,8 @@
     "build": "npm run build --workspaces",
     "typecheck": "npm run typecheck --workspaces",
     "start": "node --env-file=.env apps/api/dist/server.js",
-    "test:integration": "node --env-file=.env --import tsx --test --test-concurrency=1 tests/integration.test.ts tests/revisions.test.ts tests/migrations.test.ts tests/collaboration.test.ts",
-    "test:ui": "node --env-file=.env --import tsx tests/ui.ts && node --env-file=.env --import tsx tests/revisions-ui.ts && node --env-file=.env --import tsx tests/collaboration-ui.ts",
+    "test:integration": "node --env-file=.env --import tsx --test --test-concurrency=1 tests/integration.test.ts tests/revisions.test.ts tests/migrations.test.ts tests/collaboration.test.ts tests/archive.test.ts",
+    "test:ui": "node --env-file=.env --import tsx tests/ui.ts && node --env-file=.env --import tsx tests/revisions-ui.ts && node --env-file=.env --import tsx tests/collaboration-ui.ts && node --env-file=.env --import tsx tests/archive-ui.ts",
     "db:start": "node scripts/portable-db.mjs start",
     "db:status": "node scripts/portable-db.mjs status",
     "db:stop": "node scripts/portable-db.mjs stop"

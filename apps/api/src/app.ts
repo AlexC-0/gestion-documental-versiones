@@ -13,6 +13,8 @@ import { HttpError } from './errors.js';
 import { csrf,equal,sha256,token,verifyPassword } from './security.js';
 import { receiveUpload,MAX_FILE } from './uploads.js';
 import {createRevision,history} from './revisions.js';
+import {activity} from './activity.js';
+import {editMetadata,metadataSchema,filtersSchema} from './metadata.js';
 import {listAccess,setAccess} from './access.js';
 import {visibleDocument,requirePermission} from './authorization.js';
 import { audit,createDocument,download,metadataSQL,type Actor } from './documents.js';
@@ -63,14 +65,14 @@ export async function buildApp(cfg:Config) {
   }
   if(mutating&&(!raw||typeof request.headers['x-csrf-token']!=='string'||!equal(request.headers['x-csrf-token'],csrf(raw,cfg.csrfSecret))))
    throw new HttpError(403,'La protección de sesión ha caducado. Recarga la página.');
-  const scoped=/^\/api\/documents\/([^/]+)\/(revisions|access(?:\/[^/]+)?|recipients)$/.exec(request.url.split('?')[0]!);
+  const scoped=/^\/api\/documents\/([^/]+)\/(revisions|metadata|activity|access(?:\/[^/]+)?|recipients)$/.exec(request.url.split('?')[0]!);
   if(scoped&&((scoped[2]==='revisions'&&request.method==='POST')||scoped[2]!=='revisions')) {
    const id=uuid.safeParse(scoped[1]);
    try {
     if(!id.success)throw new HttpError(404,'Recurso no disponible.');
     const doc=(await pool.query('SELECT id,owner_id,current_revision_id FROM p13.documents WHERE id=$1',[id.data])).rows[0];
     if(!doc)throw new HttpError(404,'Recurso no disponible.');
-    await requirePermission(pool,request.actor!,doc,scoped[2]==='revisions'?'edit':'owner');
+    await requirePermission(pool,request.actor!,doc,['revisions','metadata'].includes(scoped[2]!)?'edit':'owner');
    }catch(e){if(e instanceof HttpError&&[403,404].includes(e.statusCode))await audit(pool,'access.denied',request.actor!.id,id.success?id.data:null,null,request.correlation);throw e;}
   }
   if(request.method==='POST'&&(request.url.split('?')[0]==='/api/documents'||/^\/api\/documents\/[^/]+\/revisions$/.test(request.url.split('?')[0]!))) {
@@ -106,10 +108,16 @@ export async function buildApp(cfg:Config) {
   return reply.code(204).send();
  });
  app.get('/api/documents',async(request)=>{
-  const query=z.object({limit:z.coerce.number().int().min(1).max(100).default(50),offset:z.coerce.number().int().min(0).max(100000).default(0)}).strict().safeParse(request.query);
-  if(!query.success) throw new HttpError(400,'Paginación no válida.');
-  const rows=await pool.query(metadataSQL+' WHERE '+visibleDocument+' ORDER BY d.created_at DESC,d.id LIMIT $2 OFFSET $3',[request.actor!.id,query.data.limit,query.data.offset]);
-  return {documents:rows.rows};
+  const query=filtersSchema.safeParse(request.query);
+  if(!query.success)throw new HttpError(400,'Filtros o paginación no válidos.');
+  const {q,tag,scope,limit,offset}=query.data;
+  const result=await pool.query(`WITH visible AS MATERIALIZED (${metadataSQL} WHERE ${visibleDocument}),
+   filtered AS MATERIALIZED (SELECT * FROM visible WHERE ($2='' OR strpos(lower(title),lower($2))>0 OR strpos(lower(description),lower($2))>0)
+    AND tags @> $3::text[] AND ($4='all' OR ($4='owned' AND owned) OR ($4='shared' AND NOT owned))),
+   page AS (SELECT * FROM filtered ORDER BY created_at DESC,id LIMIT $5 OFFSET $6)
+   SELECT COALESCE(jsonb_agg(to_jsonb(page) ORDER BY created_at DESC,id),'[]'::jsonb) documents,
+    (SELECT count(*)::int FROM filtered) total,(SELECT count(*)::int FROM visible) visible_total FROM page`,[request.actor!.id,q,tag,scope,limit,offset]);
+  return {...result.rows[0],limit,offset};
  });
  app.get<{Params:{id:string}}>('/api/documents/:id',async(request)=>{
   const id=uuid.safeParse(request.params.id);
@@ -146,6 +154,21 @@ export async function buildApp(cfg:Config) {
    const upload=await receiveUpload(request,'revision');
    return reply.code(201).send(await createRevision(pool,request.actor!,id.data,key.data,upload,request.correlation));
   }finally{slots.delete(request.id);}
+ });
+ app.put<{Params:{id:string}}>('/api/documents/:id/metadata',{bodyLimit:16384},async(request)=>{
+  const id=uuid.safeParse(request.params.id),key=uuid.safeParse(request.headers['idempotency-key']);
+  if(!id.success)throw new HttpError(404,'Recurso no disponible.');
+  if(!key.success)throw new HttpError(400,'La edición requiere una clave de idempotencia UUID.');
+  const body=metadataSchema.safeParse(request.body);
+  if(!body.success)throw new HttpError(400,'Revisa el título (1–160), la descripción (hasta 2000), las etiquetas (hasta 12 de 1–40 caracteres) y la versión de partida.');
+  return editMetadata(pool,request.actor!,id.data,key.data,body.data,request.correlation);
+ });
+ app.get<{Params:{id:string}}>('/api/documents/:id/activity',async(request)=>{
+  const id=uuid.safeParse(request.params.id);
+  if(!id.success)throw new HttpError(404,'Recurso no disponible.');
+  const query=z.object({limit:z.coerce.number().int().min(1).max(100).default(20),offset:z.coerce.number().int().min(0).max(100000).default(0)}).strict().safeParse(request.query);
+  if(!query.success)throw new HttpError(400,'Paginación no válida.');
+  return activity(pool,request.actor!,id.data.toLowerCase(),query.data.limit,query.data.offset,request.correlation);
  });
  app.get<{Params:{id:string}}>('/api/documents/:id/access',async(request)=>{
   const id=uuid.safeParse(request.params.id);

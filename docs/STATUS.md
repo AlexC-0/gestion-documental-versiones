@@ -6,35 +6,37 @@ Fecha: 10 de diciembre de 2026.
 
 Carpeta: C:\Users\kaosk\source\repos\gestion-documental-versiones.
 Rama main; origin: https://github.com/AlexC-0/gestion-documental-versiones.git.
-HEAD y base publicada revisada: 79f121856d04d9425997f0f07f7035e267c99674.
-El árbol estaba limpio al comenzar. Los cambios actuales siguen locales, sin staging, commit ni push.
+HEAD y base publicada revisada: 592991c561f095290af63a247ade8cc71a9d86bb.
+El árbol estaba limpio al comenzar. Los cambios actuales son locales, sin staging, commit ni push. La publicación del código no despliega la aplicación.
 
-La preparación de revisiones e historial anterior a 79f1218 ya quedó publicada. Su verificación se conserva íntegra en [el histórico](history/verification-79f1218.md). Publicación de código y funcionamiento local son estados distintos.
+La colaboración anterior a 592991c ya quedó publicada. Su verificación se conserva íntegra en [el histórico](history/verification-592991c.md). Sus evidencias permanecen separadas de las nuevas comprobaciones de organización y consulta.
 
 ## Implementado
 
-Sesión, alta privada, listado, detalle, revisiones con motivo, historial y descarga por UUID. Colaboración con lector/editor: concesión, cambio de nivel y revocación, administrados solo por el propietario.
+Sesión, alta privada, documentos propios/compartidos, detalle, revisiones con motivo, historial y descarga exacta por UUID. Propietario administra lector/editor, cambia acceso y revoca.
 
-El listado distingue propios y compartidos y muestra el permiso efectivo. Lector consulta y descarga; editor también añade revisiones. El propietario mantiene siempre el control. Sin acceso: 404 y documento oculto; sin sesión: 401; permiso insuficiente en un documento accesible: 403.
+Propietario y editor editan título, descripción y etiquetas normalizadas. La versión de metadatos es independiente de las revisiones del archivo. Un conflicto conserva el borrador y exige consultar el estado antes de preparar otra solicitud. Ante pérdida de respuesta se mantiene clave/cuerpo para recuperar el mismo recibo sin duplicar auditoría, incluso si hay metadatos posteriores.
 
-La migración incremental conserva datos previos y no comparte documentos implícitamente. Las revisiones, eventos, detalles de auditoría y recibos confirmados siguen sin permisos de modificación para ejecución.
+La búsqueda combina texto literal por título/descripción, todas las etiquetas y propiedad mediante AND. La autorización SQL precede a recuentos y páginas. El cliente distingue carga, vacío, sin coincidencias y error, reinicia la página y descarta respuestas tardías.
 
-Revocación y nuevas revisiones se serializan sobre la misma cabecera PostgreSQL. Si la revocación confirma primero, una revisión que esperaba queda denegada con 404. Si confirma antes la reducción a lector, recibe 403. El permiso se relee dentro de la transacción y antes de confirmar o recuperar un recibo.
+Actividad del documento es paginada y exclusiva del propietario; incluye los eventos históricos y los detalles pertinentes de revisiones, metadatos y accesos. Lectores y editores conservan historial. Sin sesión: 401; sin acceso: mismo 404 que inexistente; capacidad insuficiente: 403.
+
+Edición, revisión y cambios de acceso comparten bloqueo documental. Tras esperar se releen sesión y permiso y se comprueban antes de commit/replay. Los eventos, revisiones y recibos permanecen inmutables para ejecución.
 
 ## Comprobado
 
-npm ci, tipos, compilación, 36/36 pruebas de integración —24 previas y 12 nuevas— y tres recorridos visuales completos.
+npm ci, tipos, compilación, 50/50 pruebas de integración —36 anteriores y 14 nuevas— y cuatro recorridos completos de interfaz. La expectativa SQL anterior se amplió para permitir metadatos y seguir denegando cambios de propietario. El selector de descripción del recorrido original se acotó a su formulario al añadir la búsqueda.
 
-Windows 10 19045, Node.js 24.13.0, PostgreSQL 17.12 y Chromium aislado 159.0.8154.6. Propietario, lector y editor consultaron el mismo historial. El lector descargó PNG de 540 bytes y TXT de 106 bytes, con igualdad binaria y SHA-256 contrastados.
+PostgreSQL real 17.12; Windows 10 19045, Node.js 24.13.0 y Chromium aislado 159.0.8154.6. Sin navegador personal. Descarga del original tras editar, buscar y consultar historial: 540 bytes, igualdad binaria y SHA-256 contrastados. La actividad identificó autor, cambios y permiso exclusivo del propietario.
 
-La reducción retiró la acción de añadir revisiones. La revocación retiró el documento de la vista, listado, detalle, historial y descarga, incluso con UUID conocido o clave confirmada. Se observaron las esperas reales de PostgreSQL en los ensayos concurrentes.
+Probados conflicto concurrente, respuesta perdida tras commit, replay antiguo sin duplicados, rollback, revocación y reducción con espera real en PostgreSQL, filtros sin descubrimiento, estados visuales y respuesta tardía. Migración sobre colaboración previa y en instalación nueva; conservación de registros y archivos históricos correcta.
 
-La instantánea de conservación confirma que los registros anteriores, archivos históricos y migraciones aplicadas permanecen intactos. Resultados, comandos, ensayos corregidos y límites: [VERIFICATION.md](VERIFICATION.md).
+Resultados, comandos, rutas nuevas y ensayos corregidos: [VERIFICATION.md](VERIFICATION.md).
 
-## Pendiente
+## Pendiente operativo
 
-Búsqueda documental, edición de metadatos y auditoría consultable. No se presentan como implementadas. Restauración, capacidad medida, despliegue productivo y alternativa Docker siguen pendientes; el cierre global continúa abierto.
+Restauración desde respaldo, medición de capacidad, instalación productiva y arranque reproducibles, HTTPS/cookie Secure y aceptación del despliegue. Docker permanece sin validación local. El cierre global de V1 continúa abierto.
 
-No se utilizó el navegador personal. Las intenciones locales no sobreviven a recargas o cierre de sesión. Los cambios de acceso se reflejan al volver al documento o realizar una solicitud; no hay notificación push. La revocación no elimina copias ya descargadas.
+Las intenciones pendientes viven solo en la pestaña. No hay notificación push ni retirada de copias descargadas. La paginación offset puede desplazarse con altas concurrentes entre páginas. El índice y los filtros se han comprobado en las bases locales, sin afirmar capacidad ni migración sin bloqueo a escala productiva.
 
-No hay bloqueos pendientes para el recorrido local de colaboración comprobado.
+No hay bloqueos pendientes para los recorridos locales implementados.

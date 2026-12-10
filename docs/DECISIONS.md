@@ -28,9 +28,9 @@ No hay deduplicación global por hash. Dos claves distintas pueden crear dos doc
 
 Un archivo por petición, cuatro cargas simultáneas por proceso, dos campos, tres partes, nombres de campo de hasta 32 bytes, campos de hasta 8000 bytes y cabeceras multipart de hasta 4096 bytes/24 pares. Cuerpo máximo: 10 MiB + 32768 bytes; la sobrecarga comprobada al terminar tampoco supera 32768 bytes. El contador observa el flujo original sin duplicar su consumo. Se limita la decodificación de imágenes a 40 millones de píxeles. No se afirma protección antivirus.
 
-Cada descarga recupera bytes únicamente tras consultar propietario y relación documento/revisión. Se comparan tamaño y SHA-256 antes de responder, se registra download.authorized y se envía attachment, nombre saneado, nosniff y Cache-Control private, no-store. Una discrepancia registra download.integrity_error y rechaza el envío. El evento acredita autorización, **no recepción completa** por el cliente.
+Cada descarga recupera bytes únicamente tras consultar el permiso efectivo y la relación documento/revisión. Se comparan tamaño y SHA-256 antes de responder, se registra download.authorized y se envía attachment, nombre saneado, nosniff y Cache-Control private, no-store. Una discrepancia registra download.integrity_error y rechaza el envío. El evento acredita autorización, **no recepción completa** por el cliente.
 
-## Archivos y aprendizaje
+## Recorrido técnico
 
 Recorrido: main.tsx crea FormData y una clave → app.ts valida sesión y CSRF → uploads.ts recibe/valida bytes → documents.ts confirma en PostgreSQL → el detalle muestra metadatos → el botón llama a la ruta de descarga y recibe un Blob con los bytes originales.
 
@@ -69,3 +69,21 @@ El propietario selecciona destinatarios entre cuentas activas mediante prefijo, 
 La interfaz distingue propios/compartidos y muestra el permiso efectivo. Solo el propietario ve Administrar accesos; propietario/editor ven Añadir revisión. Se actualiza al recuperar foco, pulsar Actualizar documento o recibir una denegación. Al revocar se limpia el detalle y al reducir a lector se retira el formulario. No se promete notificación push.
 
 El seed añade una tercera cuenta ficticia sin sustituir contraseñas, reactivar usuarios ni borrar actividad. Los ejemplos y migraciones históricas mantienen sus bytes; las nuevas evidencias se guardan en rutas distintas.
+
+## Metadatos, búsqueda y actividad
+
+La migración incremental crea una tabla pequeña de versiones de metadatos, sin añadir columnas a las filas históricas de documents ni modificar revisiones, permisos o recibos existentes. Ausencia de versión significa 0. La edición actualiza únicamente título, descripción, etiquetas y updated_at; el contador es independiente de la revisión del archivo. Una revisión nueva no invalida una edición de metadatos por sí sola ni la edición mueve la vigente.
+
+metadata_receipts conserva el resultado normalizado confirmado por actor/clave; metadata_audit_details vincula al evento la versión y los valores anterior/nuevo. Ambas tablas son inmutables para ejecución y tienen triggers contra UPDATE/DELETE. La migración solo concede las columnas de metadatos necesarias y actualización del contador; no concede modificación de propietario, fecha de alta, revisiones ni auditoría. Los recibos originales de documentos y revisiones se conservan con sus contratos.
+
+La secuencia de edición es autorización, bloqueo de clave por actor/operación, bloqueo FOR UPDATE de cabecera, permiso vigente, recibo antes de versión, comparación de base y escrituras. La última comprobación precede al commit. Comparte el orden documental de revocaciones y revisiones: una revocación confirmada primero deniega con 404 y una reducción a lector con 403. El bloqueo es PostgreSQL, sin mutex de proceso.
+
+El control optimista no fusiona campos. Una base obsoleta recibe 409 y requiere consultar el estado antes de preparar otra decisión; el borrador se mantiene. Ante pérdida de respuesta se conserva clave/cuerpo para recuperar el mismo recibo sin duplicar eventos, incluso después de una edición posterior. Esa recuperación no restaura el estado antiguo. La intención vive solo en la pestaña y no persiste credenciales.
+
+La consulta del archivo aplica autorización antes de filtrar, contar y paginar en una sola sentencia. q busca una subcadena literal sin distinguir mayúsculas, con acentos significativos. Todas las etiquetas y la propiedad se combinan con AND. No hay motor externo, interpretación de comodines ni índices de búsqueda a escala productiva. La paginación por offset tiene orden estable, pero altas concurrentes pueden desplazar páginas entre peticiones.
+
+Los contadores visibles no incluyen documentos inaccesibles. El cliente diferencia archivo vacío, búsqueda sin coincidencias, carga y error y descarta respuestas tardías por secuencia y cuenta. Cambiar criterios reinicia la página.
+
+La actividad completa solo pertenece al propietario porque revela destinatarios de accesos. Reutiliza eventos históricos y anexos existentes; muestra fecha, actor, acción y los detalles pertinentes sin claves, sesiones ni bytes. Lectores y editores conservan únicamente su historial de revisiones. Un índice documental por fecha/identificador soporta la consulta paginada; su creación ordinaria se ha probado sobre estas bases locales, sin afirmar migración sin bloqueo a escala productiva.
+
+Esta migración es de avance. Una reversión que conserve actividad requiere otra migración y un procedimiento revisado; no se borran las tablas ni se elimina historia mediante un descenso automático.

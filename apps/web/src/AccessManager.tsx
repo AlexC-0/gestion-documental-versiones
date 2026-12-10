@@ -26,7 +26,7 @@ export function AccessManager({documentId,csrf,onAccessError}:{documentId:string
  }
  return <section className="access-manager" aria-labelledby="access-title">
   <h2 id="access-title">Administrar accesos</h2>
-  <p className="caption">Solo el propietario administra accesos. Lector permite consultar y descargar; editor también puede añadir revisiones.</p>
+  <p className="caption">Solo el propietario administra accesos. Lector permite consultar y descargar; editor también puede añadir revisiones y editar metadatos.</p>
   {error&&<p className="error" role="alert">{error}</p>}{notice&&<p className="success" role="status">{notice}</p>}
   <form onSubmit={search} aria-label="Buscar destinatario">
    <label>Cuenta destinataria<input value={query} onChange={event=>setQuery(event.target.value)} minLength={2} maxLength={80} required placeholder="Escribe el inicio de la cuenta"/></label>

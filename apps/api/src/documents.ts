@@ -5,11 +5,12 @@ import type { Upload } from './uploads.js';
 import { sha256 } from './security.js';
 import {authorize,audit,lockDocument,requirePermission,recordDenial,type Actor} from './authorization.js';
 export {authorize,audit,type Actor} from './authorization.js';
-export const metadataSQL=`SELECT d.id,d.title,d.description,d.tags,d.created_at,d.updated_at,
+export const metadataSQL=`SELECT d.id,d.title,d.description,d.tags,d.created_at,d.updated_at,COALESCE(m.version,0) metadata_version,
  r.id AS revision_id,r.number AS revision,r.filename,r.mime,r.size,r.sha256,
  CASE WHEN d.owner_id=$1 THEN 'owner' ELSE a.permission END permission,(d.owner_id=$1) owned
  FROM p13.documents d JOIN p13.revisions r ON r.document_id=d.id AND r.id=d.current_revision_id
- LEFT JOIN p13.document_access a ON a.document_id=d.id AND a.recipient_id=$1`;
+ LEFT JOIN p13.document_access a ON a.document_id=d.id AND a.recipient_id=$1
+ LEFT JOIN p13.document_metadata_versions m ON m.document_id=d.id`;
 export async function createDocument(pool:Pool,actor:Actor,key:string,upload:Upload,correlation:string,afterWrites?:()=>Promise<void>) {
  const c=await pool.connect();
  try {

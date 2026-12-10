@@ -11,7 +11,8 @@ async function snapshot(url) {
   const identity=(await c.query('SELECT current_database() db,current_user usr,(SELECT project FROM p13.project_identity) marker')).rows[0];
   if(!['p13_dev','p13_test'].includes(identity.db)||identity.usr!=='p13_runtime'||identity.marker!=='p13-documentos')throw Error('Identidad documental incorrecta.');
   const tables={};
-  for(const name of ['documents','revisions','idempotency','audit_events']) {
+  for(const name of ['documents','revisions','idempotency','audit_events','document_access','access_audit_details','document_metadata_versions','metadata_receipts','metadata_audit_details']) {
+   if(!(await c.query('SELECT to_regclass($1) present',['p13.'+name])).rows[0].present)continue;
    const query=name==='revisions'?"SELECT to_jsonb(r)-'content' || jsonb_build_object('content_sha256',encode(sha256(content),'hex')) row FROM p13.revisions r":"SELECT to_jsonb(t) row FROM p13."+name+" t";
    const rows=(await c.query(query)).rows.map(x=>x.row);
    tables[name]=rows;
@@ -32,7 +33,7 @@ if(process.argv[2]==='capture') {
  for(const previous of before.databases) {
   const current=databases.find(x=>x.identity.db===previous.identity.db);
   for(const [table,rows] of Object.entries(previous.tables)) {
-   const key=row=>table==='idempotency'?JSON.stringify([row.actor_id,row.operation,row.key]):row.id;
+   const key=row=>table==='idempotency'?JSON.stringify([row.actor_id,row.operation,row.key]):table==='metadata_receipts'?JSON.stringify([row.actor_id,row.key]):table==='document_access'?JSON.stringify([row.document_id,row.recipient_id]):row.id??row.event_id??row.document_id;
    const lookup=new Map(current.tables[table].map(row=>[key(row),JSON.stringify(row)]));
    for(const row of rows)if(lookup.get(key(row))!==JSON.stringify(row))throw Error('Registro previo modificado: '+table);
   }
