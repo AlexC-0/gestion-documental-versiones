@@ -7,7 +7,7 @@ const command=process.argv[2], test=command==='prepare-test';
 if (!['migrate','seed','prepare-test'].includes(command)) throw Error('Comando no permitido.');
 const url=process.env[test?'TEST_MIGRATION_DATABASE_URL':'MIGRATION_DATABASE_URL'];
 const expected=test?'p13_test':'p13_dev';
-if (!url || new URL(url).pathname!=='/'+expected) throw Error('Destino P13 no verificado.');
+if (!url || new URL(url).pathname!=='/'+expected) throw Error('Destino de Gestión documental no verificado.');
 const c=new pg.Client({connectionString:url}); await c.connect();
 try {
  const identity=(await c.query('SELECT current_database() db,current_user usr')).rows[0];
@@ -30,7 +30,7 @@ try {
  }
  if(command==='seed'||test) {
   const marker=await c.query("SELECT project FROM p13.project_identity");
-  if(marker.rows[0]?.project!=='p13-documentos') throw Error('Marcador P13 ausente.');
+  if(marker.rows[0]?.project!=='p13-documentos') throw Error('Marcador de Gestión documental ausente.');
   const credentials=JSON.parse(readFileSync('.local/credentials.json','utf8'));
   for(const a of credentials.accounts) {
    const salt=randomBytes(16).toString('hex');

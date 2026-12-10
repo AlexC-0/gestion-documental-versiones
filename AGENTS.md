@@ -1,15 +1,19 @@
-# Operación P13
-- Trabajar únicamente en esta raíz y recursos p13_documentos explícitos. P12 y la ventana de formación quedan fuera.
+# Gestión documental
+- Trabajar únicamente en esta raíz y en sus recursos explícitos. No intervenir en otros proyectos.
 - No ejecutar staging, commit ni push; dejar los cambios preparados para revisión.
 - No crear ni configurar remotos ni publicar.
 - API: apps/api/src. Interfaz: apps/web/src. SQL: db/migrations. Pruebas: tests. Documentación: docs.
-- Comandos desde la raíz: npm ci; npm run db:setup; npm run db:migrate; npm run db:seed; npm run typecheck; npm run build; npm run db:test:prepare; npm run test:integration; npm run test:ui.
-- PostgreSQL real. Verificar identidad p13_test, marcador y rol antes de pruebas. Nunca borrar bases, volúmenes o datos para repetir pruebas.
-- Secretos, credenciales y evidencias locales en .env y .local ignorados. Seed aditivo; datos ficticios.
-- Autorizar en servidor antes de replay. Crear documento, revisión, referencia, evento y resultado idempotente en un único cliente y transacción.
-- Revisiones y eventos inmutables: el rol de ejecución no tiene UPDATE, DELETE ni TRUNCATE. No deshabilitar restricciones para pruebas.
-- Recibir y validar bytes con límites antes de abrir transacción. No recodificar contenido.
-- Navegador personal: verificar primero la ventana P13 autorizada. Pruebas aisladas: documentar el entorno real y cerrar solo el proceso propio.
-- Registrar comprobaciones ejecutadas y pendientes con comandos y resultados; conservar ensayos fallidos corregidos.
-- Usar nombres de funcionalidades y versiones técnicas para describir cambios y estado.
+- Comandos: npm ci; npm run db:start; npm run db:test:prepare; npm run typecheck; npm run build; npm run test:integration; npm run test:ui; node scripts/fixtures.mjs; node scripts/file-evidence.mjs.
+- En Windows, detener el PostgreSQL propio antes de npm ci para liberar sus DLL. Conservar .local/pgdata.
+- PostgreSQL real. Verificar base de pruebas, propietario, rol y marcador antes de preparar o ejecutar pruebas. No borrar bases, volúmenes o datos para repetirlas.
+- Conservar el esquema p13, bases p13_dev/p13_test, roles p13_owner/p13_runtime, marcador p13-documentos, cookie p13_session y cabecera X-P13-Request. Revisar los consumidores antes de renombrar cualquier identificador técnico.
+- Conservar la migración aplicada y los cuatro fixtures históricos por bytes y SHA-256. Los ejemplos actuales usan nombres funcionales y archivos nuevos.
+- No sobrescribir evidencias históricas; cada ejecución genera resultados en una ruta nueva.
+- Secretos, credenciales y sesiones solo en configuración local ignorada. Usar cuentas ficticias; seed aditivo.
+- Autorizar en servidor antes del replay. Crear documento, revisión, referencia, evento y resultado idempotente en un único cliente y transacción.
+- Revisiones y eventos inmutables: sin UPDATE, DELETE ni TRUNCATE para ejecución. No deshabilitar restricciones.
+- Recibir y validar bytes con límites antes de abrir la transacción. No recodificar contenido.
+- Navegador personal: verificar primero la ventana autorizada de Gestión documental. En pruebas aisladas, registrar sistema y navegador reales y cerrar solo procesos y conexiones propios.
+- Registrar comprobaciones ejecutadas y pendientes por separado, con comandos y resultados; conservar ensayos fallidos corregidos.
+- Usar Gestión documental como nombre público y nombres del dominio para describir funcionalidades y cambios. Mantener las revisiones posteriores, el historial y la colaboración como pendientes.
 - Documenta objetivos, configuración, funcionalidades, decisiones, comprobaciones y limitaciones con redacción técnica directa. Excluye relatos de conversaciones, asignaciones personales, firmas automáticas y detalles internos de elaboración.

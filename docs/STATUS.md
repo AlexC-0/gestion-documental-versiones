@@ -1,25 +1,30 @@
-# Estado de P13
+# Estado de Gestión documental
 
-Fecha: 8 de diciembre de 2026.
+Fecha: 10 de diciembre de 2026.
 
-El alta de documentos y la descarga autorizada están implementadas y validadas localmente con PostgreSQL real y recorrido desde interfaz. Las revisiones posteriores y la colaboración están pendientes.
+## Código publicado y cambios locales
 
-Carpeta independiente: C:\Users\kaosk\source\repos\gestion-documental-versiones. Rama main sin commits ni remoto. No se han publicado cambios. P12 no se ha modificado.
+Carpeta: C:\Users\kaosk\source\repos\gestion-documental-versiones.
+Rama: main. Remoto origin: https://github.com/AlexC-0/gestion-documental-versiones.git.
+HEAD y base publicada comprobada: 2248ed5073d71af56899df7c8fc6882c54dc5eb2.
 
-## Ejecutado
+El árbol estaba limpio al comenzar. Los cambios de presentación, ejemplos y verificaciones actuales son locales, sin staging, commit ni push. La publicación del código en GitHub no supone un despliegue: el funcionamiento acreditado es local, en http://127.0.0.1:3013.
 
-Instalación de dependencias, clúster PostgreSQL 17.12 propio, migraciones/seed en bases nuevas p13_dev y p13_test, tipos y compilación API/React. Integración: 13/13 pruebas correctas. Interfaz: carga, detalle, descarga binaria exacta y cierre de sesión correctos en Chromium aislado de Windows. Pérdida de respuesta posterior al commit simulada mediante CDP: reintento con la misma clave, un único documento. Denegación 401 sin sesión y 404 para otra cuenta, también en detalle y listado.
+## Funcionalidades comprobadas
 
-Rollback, replay, conflicto 409, dos solicitudes concurrentes, cuatro cargas simultáneas, validación de formatos/límites y persistencia tras reiniciar un proceso API independiente: correctos. Evidencias y ensayos previos: [EVIDENCE.md](EVIDENCE.md).
+Inicio y cierre de sesión; alta de documento privado con revisión 1; listado, detalle y descarga autorizada de los bytes originales. Se mantienen autorización por propietario, revisión inicial inmutable, creación transaccional e idempotencia.
 
-## Limitaciones y pendiente
+Tipos y compilación correctos. Integración con PostgreSQL real: 13/13 pruebas correctas. Interfaz comprobada en Windows 10 con Chromium 159.0.8154.6 aislado: título y nombre accesible Gestión documental, marca GD, carga, detalle, descarga exacta, 401 sin sesión, 404 para otra cuenta y reintento sin duplicado.
 
-- Docker/Compose no ejecutado: motor incapaz de arrancar; WSL deshabilitado. Vía de PostgreSQL nativo local comprobada.
-- No se ha probado en Chrome personal; se ha usado Chromium headless aislado.
-- No se ha medido capacidad ni ejecutado despliegue productivo, restauración o reinicio de PostgreSQL como aceptación final de V1.
-- No existen todavía revisiones posteriores, historial, edición de metadatos, permisos compartidos, búsqueda ni auditoría consultable.
-- La intención de carga pendiente vive en la pestaña y se pierde si se recarga o se cierra sesión. Los reintentos dentro de la pestaña conservan clave y cuerpo.
-- Configuración HTTP y cookie sin Secure solo para loopback local; producción exige HTTPS y Secure.
-- Repo remoto pendiente de configuración independiente; no bloquea el funcionamiento local.
+El PNG actual descargado tiene 540 bytes y SHA-256 17644cd9ab1bba9ca8cac0886a7922360c15d12a58dcc0911fc9b225ce0fc09a. El PNG histórico conserva sus 581 bytes y su huella original. Los cuatro originales y las evidencias de la base publicada permanecen intactos.
 
-Próximas funcionalidades: revisiones e historial, sujetas a una decisión de alcance independiente.
+Resultados, comandos, ensayos y hashes: [VERIFICATION.md](VERIFICATION.md).
+Evidencias históricas de 2248ed5: [EVIDENCE.md](EVIDENCE.md).
+
+## Pendiente
+
+Revisiones posteriores, historial, colaboración lector/editor, edición de metadatos, búsqueda y auditoría consultable. No se presentan como implementados.
+
+También quedan pendientes capacidad medida, despliegue productivo, restauración y validación de la alternativa Docker. No se ha usado el navegador personal. La intención pendiente de carga se conserva en la pestaña, pero se pierde al recargar o cerrar sesión.
+
+No hay bloqueos pendientes para el alcance local comprobado.

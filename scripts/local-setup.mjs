@@ -25,7 +25,7 @@ else execFileSync(process.execPath,['scripts/portable-db.mjs','start'],{stdio:'i
 process.loadEnvFile('.env');
 const { default: pg } = await import('pg');
 const bootstrapUrl=new URL(process.env.MIGRATION_DATABASE_URL);
-if(bootstrapUrl.hostname!=='127.0.0.1'||bootstrapUrl.port!=='55413'||bootstrapUrl.username!=='p13_owner'||bootstrapUrl.pathname!=='/p13_dev'||!/^[a-f0-9]{64}$/.test(process.env.P13_RUNTIME_PASSWORD??'')) throw Error('Configuración del clúster P13 no reconocida.');
+if(bootstrapUrl.hostname!=='127.0.0.1'||bootstrapUrl.port!=='55413'||bootstrapUrl.username!=='p13_owner'||bootstrapUrl.pathname!=='/p13_dev'||!/^[a-f0-9]{64}$/.test(process.env.P13_RUNTIME_PASSWORD??'')) throw Error('Configuración del clúster documental no reconocida.');
 bootstrapUrl.pathname='/postgres';
 const client = new pg.Client({connectionString:bootstrapUrl.href});
 await client.connect();
@@ -36,5 +36,5 @@ try {
  if(!dev.rowCount) await client.query('CREATE DATABASE p13_dev OWNER p13_owner');
  const db = await client.query("SELECT datname FROM pg_database WHERE datname='p13_test'");
  if (!db.rowCount) await client.query('CREATE DATABASE p13_test OWNER p13_owner');
- console.log('PostgreSQL P13 preparado: p13_dev y p13_test. Credenciales solo en .local/credentials.json.');
+ console.log('PostgreSQL de Gestión documental preparado: p13_dev y p13_test. Credenciales solo en .local/credentials.json.');
 } finally { await client.end(); }

@@ -1,0 +1,4 @@
+Gestión documental
+Documento de ejemplo.
+Primera revisión: áéíóú, ñ y €.
+Sin datos personales.

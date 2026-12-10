@@ -22,7 +22,7 @@ export async function buildApp(cfg:Config) {
   (SELECT project FROM p13.project_identity LIMIT 1) project,
   (SELECT rolsuper OR rolcreatedb OR rolcreaterole FROM pg_roles WHERE rolname=current_user) privileged`)).rows[0];
  if(!['p13_dev','p13_test'].includes(identity.db)||identity.usr!=='p13_runtime'||identity.project!=='p13-documentos'||identity.privileged) {
-  await pool.end();throw Error('Base o rol de ejecución P13 incorrectos.');
+  await pool.end();throw Error('Base o rol de ejecución de Gestión documental incorrectos.');
  }
  for(const table of ['revisions','audit_events']) {
   const permissions=(await pool.query("SELECT has_table_privilege(current_user,$1,'UPDATE,DELETE,TRUNCATE') forbidden",['p13.'+table])).rows[0];

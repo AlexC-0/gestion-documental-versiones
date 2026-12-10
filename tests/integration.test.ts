@@ -14,7 +14,8 @@ import { assertTestDatabase,login,multipart } from './helpers.js';
 let app:Awaited<ReturnType<typeof buildApp>>,base:string,pool:pg.Pool,owner:pg.Pool,ana:Awaited<ReturnType<typeof login>>,bruno:typeof ana;
 const run=randomUUID(),bytes=readFileSync('tests/fixtures/patron.png');
 let created:{id:string;revision_id:string},key=randomUUID();
-const evidence:Record<string,unknown>={run,environment:'Windows / PostgreSQL real / HTTP local'};
+const evidenceDir='.local/evidence/integration-'+run;
+const evidence:Record<string,unknown>={run,baseline:'2248ed5073d71af56899df7c8fc6882c54dc5eb2',evidenceDirectory:evidenceDir,environment:'Windows / PostgreSQL real / HTTP local'};
 const headers=(a=ana)=>({Cookie:a.cookie,Origin:base,'X-P13-Request':'1','X-CSRF-Token':a.csrf});
 const post=(k:string,title='Integración '+run,body=bytes,name='patron.png',mime='image/png')=>fetch(base+'/api/documents',{method:'POST',headers:{...headers(),'Idempotency-Key':k},signal:AbortSignal.timeout(10000),body:multipart(title,body,name,mime)});
 const counts=async()=> {
@@ -32,7 +33,7 @@ before(async()=>{
  app=await buildApp(cfg);base=await app.listen({host:'127.0.0.1',port:0});cfg.origin=base;
  ana=await login(base,0);bruno=await login(base,1);
 });
-after(async()=>{await app?.close();await pool?.end();await owner?.end();mkdirSync('.local/evidence',{recursive:true});writeFileSync('.local/evidence/integration.json',JSON.stringify(evidence,null,2)+'\n');});
+after(async()=>{await app?.close();await pool?.end();await owner?.end();mkdirSync(evidenceDir,{recursive:true});writeFileSync(evidenceDir+'/integration.json',JSON.stringify(evidence,null,2)+'\n');console.log('Evidencias de integración: '+evidenceDir);});
 
 test('Alta atómica, metadatos separados y descarga binaria exacta',async()=>{
  const before=await counts(),r=await post(key);assert.equal(r.status,201);created=await r.json() as typeof created;
@@ -101,7 +102,7 @@ test('Validación: vacío, exceso, MIME incoherente, binario no admitido y UTF-8
  assert.deepEqual(await counts(),before);evidence.validation={empty:400,oversize:413,unsupported:415,incoherent:415,invalidUtf8:415,extraFields:413};
 });
 test('Los cuatro formatos válidos conservan exactamente su contenido',async()=>{
- for(const [name,mime] of [['ejemplo.pdf','application/pdf'],['ejemplo.txt','text/plain'],['patron.png','image/png'],['patron.jpg','image/jpeg']]) {
+ for(const [name,mime] of [['guia-archivo.pdf','application/pdf'],['guia-archivo.txt','text/plain'],['muestra-color.png','image/png'],['muestra-color.jpg','image/jpeg']]) {
   const b=readFileSync('tests/fixtures/'+name),r=await post(randomUUID(),'Formato '+name+' '+run,b,name,mime);
   assert.equal(r.status,201,name);const d=await r.json() as typeof created;
   const dl=await fetch(base+'/api/documents/'+d.id+'/revisions/'+d.revision_id+'/download',{headers:headers()});
@@ -147,7 +148,7 @@ test('Permisos SQL de ejecución e invariantes de referencia, número y tamaño'
 });
 test('Límite real de cuatro cargas simultáneas y recuperación de plazas',async()=>{
  const held:ReturnType<typeof httpRequest>[]=[];
- const boundary='p13hold'+randomUUID();
+ const boundary='upload-hold-'+randomUUID();
  try {
   for(let i=0;i<4;i++) {
    const req=httpRequest(base+'/api/documents',{method:'POST',headers:{...headers(),'Idempotency-Key':randomUUID(),'Content-Type':'multipart/form-data; boundary='+boundary}});
@@ -169,7 +170,7 @@ test('Reinicio de un proceso API independiente: mismos bytes y sesión persistid
   const child=spawn(process.execPath,['--env-file=.env','apps/api/dist/server.js'],{env:{...process.env,DATABASE_URL:process.env.TEST_DATABASE_URL!,APP_ORIGIN:origin,PORT:String(port)},stdio:['ignore','pipe','pipe']});
   await new Promise<void>((resolve,reject)=>{
    const timeout=setTimeout(()=>{child.kill();reject(Error('API no arrancó en 15 s'));},15000);
-   child.stdout!.on('data',data=>{if(data.toString().includes('P13 disponible')){clearTimeout(timeout);resolve();}});
+   child.stdout!.on('data',data=>{if(data.toString().includes('Gestión documental disponible')){clearTimeout(timeout);resolve();}});
    child.once('exit',code=>{clearTimeout(timeout);reject(Error('API terminó: '+code));});
    child.stderr!.on('data',()=>{});
   });return child;
@@ -198,7 +199,7 @@ test('Máximo exacto de 10 MiB y límites de cuerpo/sobrecarga con transferencia
  const large=Buffer.alloc(MAX_FILE,65),r=await post(randomUUID(),'Máximo exacto '+run,large,'maximo.txt','text/plain');assert.equal(r.status,201);
  const d=await r.json() as typeof created;
  const dl=await fetch(base+'/api/documents/'+d.id+'/revisions/'+d.revision_id+'/download',{headers:headers()});assert.equal(dl.status,200);assert.deepEqual(Buffer.from(await dl.arrayBuffer()),large);
- const before=await counts(),boundary='p13budget'+randomUUID();
+ const before=await counts(),boundary='upload-budget-'+randomUUID();
  const tail=Buffer.from('--'+boundary+'\r\nContent-Disposition: form-data; name="title"\r\n\r\nSobrecarga\r\n--'+boundary+'\r\nContent-Disposition: form-data; name="file"; filename="a.txt"\r\nContent-Type: text/plain\r\n\r\nA\r\n--'+boundary+'--\r\n');
  async function chunked(preamble:number) {
   return new Promise<number>((resolve,reject)=>{
