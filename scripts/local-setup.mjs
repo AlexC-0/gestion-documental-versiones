@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import {ensureDemoAccounts} from './demo-accounts.mjs';
 import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +21,7 @@ if (!existsSync('.env')) {
  ].join('\n'));
 }
 if (!existsSync('.local/credentials.json')) throw Error('Faltan credenciales locales; no se sobrescribe configuración existente.');
+ensureDemoAccounts();
 if(process.argv.includes('--docker')||process.platform!=='win32') execFileSync('docker',['compose','--env-file','.env','up','-d','--wait'],{stdio:'inherit'});
 else execFileSync(process.execPath,['scripts/portable-db.mjs','start'],{stdio:'inherit'});
 process.loadEnvFile('.env');

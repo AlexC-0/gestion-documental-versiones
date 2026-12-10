@@ -2,7 +2,7 @@ import pg from 'pg';
 import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
-const dir='.local/revisions-review';
+const dir=process.env.CONSERVATION_DIR??'.local/revisions-review';
 const file=dir+'/before.json';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 async function snapshot(url) {
@@ -20,11 +20,11 @@ async function snapshot(url) {
  }finally{await c.end();}
 }
 const databases=await Promise.all([snapshot(process.env.DATABASE_URL),snapshot(process.env.TEST_DATABASE_URL)]);
-const paths=['db/migrations/001_initial.sql','docs/EVIDENCE.md',...execFileSync('git',['ls-files','tests/fixtures'],{encoding:'utf8'}).trim().split('\n')];
+const paths=execFileSync('git',['ls-files','db/migrations','tests/fixtures','docs/history','docs/EVIDENCE.md'],{encoding:'utf8'}).trim().split('\n');
 if(process.argv[2]==='capture') {
  if(existsSync(file))throw Error('Ya existe la instantánea de conservación.');
  mkdirSync(dir,{recursive:true});
- writeFileSync(file,JSON.stringify({baseline:'6da71081cf1f2cec33e82a809ba7ba703ecd1506',files:paths.map(path=>({path,sha256:sha(readFileSync(path))})),databases},null,2)+'\n');
+ writeFileSync(file,JSON.stringify({baseline:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),files:paths.map(path=>({path,sha256:sha(readFileSync(path))})),databases},null,2)+'\n');
  console.log('Instantánea conservada: '+file);
 }else if(process.argv[2]==='verify') {
  const before=JSON.parse(readFileSync(file,'utf8'));

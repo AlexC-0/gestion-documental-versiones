@@ -10,11 +10,11 @@ El número es único por documento y positivo. El tamaño debe coincidir con oct
 
 ## Sesión y permisos
 
-La cookie lleva un token aleatorio de 256 bits y es HttpOnly/SameSite Strict. PostgreSQL guarda únicamente su SHA-256, usuario y caducidad. La API relee sesión y usuario activo en cada petición; creación y descarga vuelven a comprobarlos dentro de la transacción. No se acepta identidad del cliente. El replay comprueba de nuevo que el documento pertenece al actor antes de devolverlo.
+La cookie lleva un token aleatorio de 256 bits y es HttpOnly/SameSite Strict. PostgreSQL guarda únicamente su SHA-256, usuario y caducidad. La API relee sesión y usuario activo en cada petición; creación y descarga vuelven a comprobarlos dentro de la transacción. No se acepta identidad del cliente. El replay de alta comprueba la propiedad; el de revisión exige propietario o editor vigente antes de devolver el recibo.
 
 Las mutaciones exigen Origin exacto y cabecera de solicitud propia. Las mutaciones con sesión exigen además token CSRF derivado mediante HMAC de la cookie y un secreto local. El login también exige origen y cabecera propia y tiene límite de frecuencia. Secure se activa según configuración y es obligatorio con HTTPS en modo producción.
 
-Listado, detalle y descarga incorporan owner_id en la consulta del recurso. Ajeno e inexistente tienen el mismo 404 y cuerpo. Las denegaciones se auditan sin entregar metadatos al cliente. No hay permisos globales de demostración.
+Listado, detalle e historial consultan conjuntamente propiedad y concesión vigente. La descarga comprueba el permiso bajo bloqueo compartido de cabecera. Sin acceso e inexistente tienen el mismo 404 y cuerpo. Las denegaciones se auditan sin entregar metadatos al cliente. No hay permisos globales de demostración.
 
 ## Alta, transacción e idempotencia
 
@@ -44,10 +44,28 @@ La compatibilidad se contrastó con el [calendario de Node.js](https://github.co
 
 La migración incremental no modifica las revisiones ni recibos existentes. Amplía los tipos de evento/operación y concede UPDATE solo sobre referencia vigente y fecha de documents. Revisiones, eventos y recibos siguen sin permisos de modificación para ejecución.
 
-Cada alta de revisión usa un cliente y una transacción. Tras validar el archivo completo, autoriza la sesión, toma el bloqueo de la clave por actor/operación y bloquea únicamente la cabecera del documento del propietario. Relee la sesión después de esperar. Consulta el recibo confirmado antes de comparar el UUID de partida. Un replay devuelve el número original sin cambiar cabecera, timestamps ni recuentos.
+Cada alta de revisión usa un cliente y una transacción. Tras validar el archivo completo, autoriza la sesión, toma el bloqueo de la clave por actor/operación y bloquea la cabecera del documento y verifica propiedad o permiso de editor. Relee la sesión después de esperar. Consulta el recibo confirmado antes de comparar el UUID de partida. Un replay devuelve el número original sin cambiar cabecera, timestamps ni recuentos.
 
 Sin recibo, una base distinta de la vigente causa 409. Con base válida, se obtiene el número bajo el bloqueo de cabecera, se inserta la revisión siguiente y se actualizan vigente, evento y recibo antes del commit. El bloqueo se toma sobre la cabecera sin un join que pueda perderla al reevaluarse después de una espera concurrente.
 
 El historial consulta propiedad y revisiones en una sola sentencia, por lo que su distintivo de vigente y sus filas pertenecen a la misma instantánea. Solo devuelve metadatos. Cada botón descarga el UUID exacto de su fila mediante la ruta existente con verificación de integridad.
 
 El formulario conserva el cuerpo y su clave ante errores de red y bloquea la navegación mientras resuelve la operación. Ante 409 exige consultar la vigente y una acción explícita para preparar otro envío con clave nueva. No persiste archivos ni credenciales en almacenamiento del navegador.
+
+## Colaboración documental
+
+Una fila de document_access representa el permiso vigente del destinatario; su clave compuesta impide duplicados. El propietario conserva el control por owner_id, no por una concesión que pueda revocarse. Un trigger impide representarlo como destinatario y exige que granted_by corresponda al propietario.
+
+La migración 003_document_access.sql conserva las filas y columnas de documentos, revisiones y recibos. Amplía los tipos de auditoría y crea access_audit_details como anexo inmutable del evento, evitando cambiar la representación de los eventos anteriores. Los permisos SQL nuevos se limitan a consultar/insertar/borrar concesiones, actualizar su nivel/fecha e insertar/consultar los detalles de auditoría. Sin UPDATE, DELETE ni TRUNCATE sobre auditoría o revisiones.
+
+La autorización de sesión y el permiso efectivo se centralizan en authorization.ts. Las mutaciones se comprueban antes de procesar el cuerpo y de nuevo dentro de la transacción, sin confiar en la vista del navegador. La revisión recupera el recibo solo después de comprobar el permiso actual: un editor reducido o revocado no recupera un resultado confirmado mediante la ruta de escritura.
+
+Concesiones y nuevas revisiones comparten bloqueo PostgreSQL de cabecera. Después del bloqueo se lee la concesión vigente y antes de confirmar se revalidan sesión y capacidad. Revocación confirmada primero implica 404 para la revisión pendiente; reducción a lector implica 403. Una revisión que obtiene primero el bloqueo puede terminar, y la revocación posterior deniega todo acceso siguiente. Los ensayos observan wait_event_type=Lock en PostgreSQL, no una espera simulada en memoria.
+
+PUT define el estado deseado y DELETE es idempotente respecto de la ausencia de concesión. Solo los cambios reales generan evento y detalle; no se reenvían mutaciones de acceso automáticamente tras errores. La interfaz consulta el estado y exige una nueva decisión explícita. Los archivos ya descargados no se pueden retirar.
+
+El propietario selecciona destinatarios entre cuentas activas mediante prefijo, con dos caracteres como mínimo y diez resultados como máximo. Solo se devuelven identificador y nombre. No se ofrece un directorio público ni información de sesiones.
+
+La interfaz distingue propios/compartidos y muestra el permiso efectivo. Solo el propietario ve Administrar accesos; propietario/editor ven Añadir revisión. Se actualiza al recuperar foco, pulsar Actualizar documento o recibir una denegación. Al revocar se limpia el detalle y al reducir a lector se retira el formulario. No se promete notificación push.
+
+El seed añade una tercera cuenta ficticia sin sustituir contraseñas, reactivar usuarios ni borrar actividad. Los ejemplos y migraciones históricas mantienen sus bytes; las nuevas evidencias se guardan en rutas distintas.

@@ -3,18 +3,13 @@ import type { Pool,PoolClient } from 'pg';
 import { HttpError } from './errors.js';
 import type { Upload } from './uploads.js';
 import { sha256 } from './security.js';
-export interface Actor { id:string; username:string; sessionHash:string }
+import {authorize,audit,lockDocument,requirePermission,recordDenial,type Actor} from './authorization.js';
+export {authorize,audit,type Actor} from './authorization.js';
 export const metadataSQL=`SELECT d.id,d.title,d.description,d.tags,d.created_at,d.updated_at,
- r.id AS revision_id,r.number AS revision,r.filename,r.mime,r.size,r.sha256
- FROM p13.documents d JOIN p13.revisions r ON r.document_id=d.id AND r.id=d.current_revision_id`;
-export async function authorize(c:PoolClient,actor:Actor) {
- const result=await c.query(`SELECT u.id FROM p13.sessions s JOIN p13.users u ON u.id=s.user_id
- WHERE s.token_hash=$1 AND u.id=$2 AND u.active AND s.expires_at>now()`,[actor.sessionHash,actor.id]);
- if(!result.rowCount) throw new HttpError(401,'La sesión ha caducado. Inicia sesión de nuevo.');
-}
-export async function audit(c:Pool|PoolClient,event:string,actor:string|null,document:string|null,revision:string|null,correlation:string) {
- await c.query('INSERT INTO p13.audit_events(event,actor_id,document_id,revision_id,correlation_id) VALUES($1,$2,$3,$4,$5)',[event,actor,document,revision,correlation]);
-}
+ r.id AS revision_id,r.number AS revision,r.filename,r.mime,r.size,r.sha256,
+ CASE WHEN d.owner_id=$1 THEN 'owner' ELSE a.permission END permission,(d.owner_id=$1) owned
+ FROM p13.documents d JOIN p13.revisions r ON r.document_id=d.id AND r.id=d.current_revision_id
+ LEFT JOIN p13.document_access a ON a.document_id=d.id AND a.recipient_id=$1`;
 export async function createDocument(pool:Pool,actor:Actor,key:string,upload:Upload,correlation:string,afterWrites?:()=>Promise<void>) {
  const c=await pool.connect();
  try {
@@ -44,20 +39,20 @@ export async function createDocument(pool:Pool,actor:Actor,key:string,upload:Upl
  } catch(e) { await c.query('ROLLBACK');throw e; } finally { c.release(); }
 }
 export async function download(pool:Pool,actor:Actor,document:string,revision:string,correlation:string) {
- const c=await pool.connect();
+ const c=await pool.connect();let committed=false;
  try {
-  await c.query('BEGIN');await authorize(c,actor);
-  const row=(await c.query(`SELECT r.content,r.size,r.sha256,r.filename,r.mime FROM p13.revisions r
-   JOIN p13.documents d ON d.id=r.document_id WHERE d.id=$1 AND r.id=$2 AND d.owner_id=$3`,[document,revision,actor.id])).rows[0];
-  if(!row) {
-   await audit(c,'access.denied',actor.id,document,revision,correlation);
-   await c.query('COMMIT');throw new HttpError(404,'Recurso no disponible.');
-  }
+  await c.query('BEGIN');
+  const doc=await lockDocument(c,actor,document,'read',false);
+  const row=(await c.query('SELECT content,size,sha256,filename,mime FROM p13.revisions WHERE document_id=$1 AND id=$2',[document,revision])).rows[0];
+  if(!row)throw new HttpError(404,'Recurso no disponible.');
   if(row.content.length!==row.size||sha256(row.content)!==row.sha256) {
    await audit(c,'download.integrity_error',actor.id,document,revision,correlation);
-   await c.query('COMMIT');throw new HttpError(500,'No se ha podido verificar la integridad del archivo.');
+   await c.query('COMMIT');committed=true;
+   throw new HttpError(500,'No se ha podido verificar la integridad del archivo.');
   }
+  await requirePermission(c,actor,doc,'read');
   await audit(c,'download.authorized',actor.id,document,revision,correlation);
-  await c.query('COMMIT');return row as {content:Buffer;size:number;sha256:string;filename:string;mime:string};
- } catch(e) { await c.query('ROLLBACK');throw e; } finally { c.release(); }
+  await c.query('COMMIT');committed=true;
+  return row as {content:Buffer;size:number;sha256:string;filename:string;mime:string};
+ }catch(e){if(!committed){await c.query('ROLLBACK');await recordDenial(c,e,actor,document,correlation);}throw e;}finally{c.release();}
 }

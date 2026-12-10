@@ -13,6 +13,8 @@ import { HttpError } from './errors.js';
 import { csrf,equal,sha256,token,verifyPassword } from './security.js';
 import { receiveUpload,MAX_FILE } from './uploads.js';
 import {createRevision,history} from './revisions.js';
+import {listAccess,setAccess} from './access.js';
+import {visibleDocument,requirePermission} from './authorization.js';
 import { audit,createDocument,download,metadataSQL,type Actor } from './documents.js';
 declare module 'fastify' { interface FastifyRequest { actor:Actor|null; correlation:string } }
 const uuid=z.uuid();
@@ -61,6 +63,16 @@ export async function buildApp(cfg:Config) {
   }
   if(mutating&&(!raw||typeof request.headers['x-csrf-token']!=='string'||!equal(request.headers['x-csrf-token'],csrf(raw,cfg.csrfSecret))))
    throw new HttpError(403,'La protección de sesión ha caducado. Recarga la página.');
+  const scoped=/^\/api\/documents\/([^/]+)\/(revisions|access(?:\/[^/]+)?|recipients)$/.exec(request.url.split('?')[0]!);
+  if(scoped&&((scoped[2]==='revisions'&&request.method==='POST')||scoped[2]!=='revisions')) {
+   const id=uuid.safeParse(scoped[1]);
+   try {
+    if(!id.success)throw new HttpError(404,'Recurso no disponible.');
+    const doc=(await pool.query('SELECT id,owner_id,current_revision_id FROM p13.documents WHERE id=$1',[id.data])).rows[0];
+    if(!doc)throw new HttpError(404,'Recurso no disponible.');
+    await requirePermission(pool,request.actor!,doc,scoped[2]==='revisions'?'edit':'owner');
+   }catch(e){if(e instanceof HttpError&&[403,404].includes(e.statusCode))await audit(pool,'access.denied',request.actor!.id,id.success?id.data:null,null,request.correlation);throw e;}
+  }
   if(request.method==='POST'&&(request.url.split('?')[0]==='/api/documents'||/^\/api\/documents\/[^/]+\/revisions$/.test(request.url.split('?')[0]!))) {
    if(slots.size>=4) throw new HttpError(429,'Hay cuatro cargas en curso. Reintenta en unos segundos.');
    const length=Number(request.headers['content-length']??0);
@@ -96,12 +108,12 @@ export async function buildApp(cfg:Config) {
  app.get('/api/documents',async(request)=>{
   const query=z.object({limit:z.coerce.number().int().min(1).max(100).default(50),offset:z.coerce.number().int().min(0).max(100000).default(0)}).strict().safeParse(request.query);
   if(!query.success) throw new HttpError(400,'Paginación no válida.');
-  const rows=await pool.query(metadataSQL+' WHERE d.owner_id=$1 ORDER BY d.created_at DESC,d.id LIMIT $2 OFFSET $3',[request.actor!.id,query.data.limit,query.data.offset]);
+  const rows=await pool.query(metadataSQL+' WHERE '+visibleDocument+' ORDER BY d.created_at DESC,d.id LIMIT $2 OFFSET $3',[request.actor!.id,query.data.limit,query.data.offset]);
   return {documents:rows.rows};
  });
  app.get<{Params:{id:string}}>('/api/documents/:id',async(request)=>{
   const id=uuid.safeParse(request.params.id);
-  const row=id.success?(await pool.query(metadataSQL+' WHERE d.id=$1 AND d.owner_id=$2',[id.data,request.actor!.id])).rows[0]:undefined;
+  const row=id.success?(await pool.query(metadataSQL+' WHERE d.id=$2 AND '+visibleDocument,[request.actor!.id,id.data])).rows[0]:undefined;
   if(!row) {
    await audit(pool,'access.denied',request.actor!.id,id.success?id.data:null,null,request.correlation);
    throw new HttpError(404,'Recurso no disponible.');
@@ -134,6 +146,31 @@ export async function buildApp(cfg:Config) {
    const upload=await receiveUpload(request,'revision');
    return reply.code(201).send(await createRevision(pool,request.actor!,id.data,key.data,upload,request.correlation));
   }finally{slots.delete(request.id);}
+ });
+ app.get<{Params:{id:string}}>('/api/documents/:id/access',async(request)=>{
+  const id=uuid.safeParse(request.params.id);
+  if(!id.success)throw new HttpError(404,'Recurso no disponible.');
+  return listAccess(pool,request.actor!,id.data,request.correlation);
+ });
+ app.get<{Params:{id:string}}>('/api/documents/:id/recipients',async(request)=>{
+  const id=uuid.safeParse(request.params.id);
+  if(!id.success)throw new HttpError(404,'Recurso no disponible.');
+  const query=z.object({q:z.string().trim().min(2).max(80)}).strict().safeParse(request.query);
+  if(!query.success)throw new HttpError(400,'Escribe al menos dos caracteres de la cuenta.');
+  return listAccess(pool,request.actor!,id.data,request.correlation,query.data.q);
+ });
+ app.put<{Params:{id:string;recipient:string}}>('/api/documents/:id/access/:recipient',{bodyLimit:1024},async(request)=>{
+  const id=uuid.safeParse(request.params.id),recipient=uuid.safeParse(request.params.recipient);
+  if(!id.success||!recipient.success)throw new HttpError(404,'Recurso no disponible.');
+  const body=z.object({permission:z.enum(['reader','editor'])}).strict().safeParse(request.body);
+  if(!body.success)throw new HttpError(400,'Selecciona lector o editor.');
+  return setAccess(pool,request.actor!,id.data,recipient.data,body.data.permission,request.correlation);
+ });
+ app.delete<{Params:{id:string;recipient:string}}>('/api/documents/:id/access/:recipient',async(request,reply)=>{
+  const id=uuid.safeParse(request.params.id),recipient=uuid.safeParse(request.params.recipient);
+  if(!id.success||!recipient.success)throw new HttpError(404,'Recurso no disponible.');
+  await setAccess(pool,request.actor!,id.data,recipient.data,null,request.correlation);
+  return reply.code(204).send();
  });
  app.get<{Params:{id:string;revision:string}}>('/api/documents/:id/revisions/:revision/download',async(request,reply)=>{
   const id=uuid.safeParse(request.params.id),revision=uuid.safeParse(request.params.revision);

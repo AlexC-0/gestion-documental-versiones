@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {saveDownload} from './download-artifact.js';
 import {chromium,type Page} from '@playwright/test';
 import {randomUUID} from 'node:crypto';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
@@ -112,7 +113,7 @@ try {
   const event=page.waitForEvent('download');
   await region.getByRole('button',{name:'Descargar revisión '+number,exact:true}).click();
   await request;const download=await event;assert.equal(await download.failure(),null);
-  const path=directory+'/revision-'+number+'.'+extension;await download.saveAs(path);
+  const path=directory+'/revision-'+number+'.'+extension;await saveDownload(download,path);
   const actual=await readDownloaded(path);assert.deepEqual(actual,original);
   downloads.push({revision:number,revisionId,path,bytes:actual.length,sha256:sha256(actual),equal:true});
  }
@@ -159,7 +160,7 @@ try {
  await page.getByRole('button',{name:'Cerrar sesión'}).click();await page.getByRole('heading',{name:'Iniciar sesión'}).waitFor();
  assert.equal((await context.request.get(base+'/api/documents/'+document+'/revisions')).status(),401);
  assert.deepEqual(errors,[]);
- const result={baseline:'6da71081cf1f2cec33e82a809ba7ba703ecd1506',environment:environment(),browser:{name:'Chromium aislado',version:browser.version(),headless:true},document,downloads,replay:{returned:2,current:3,countsUnchanged:true,sameKey:true},conflict:{status:409,reviewRequired:true,explicitRebase:5},history:[5,4,3,2,1],authorization:{anonymous:401,foreign:404,hidden:true},readRetries,pageErrors:errors};
+ const result={baseline:'79f121856d04d9425997f0f07f7035e267c99674',environment:environment(),browser:{name:'Chromium aislado',version:browser.version(),headless:true},document,downloads,replay:{returned:2,current:3,countsUnchanged:true,sameKey:true},conflict:{status:409,reviewRequired:true,explicitRebase:5},history:[5,4,3,2,1],authorization:{anonymous:401,foreign:404,hidden:true},readRetries,pageErrors:errors};
  writeFileSync(directory+'/revisions-ui.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify({directory,...result},null,2));
 }catch(error) {
  writeFileSync(directory+'/failure.json',JSON.stringify({environment:environment(),browser:browser.version(),stage,error:error instanceof Error?error.message:String(error)},null,2)+'\n');

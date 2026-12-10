@@ -1,100 +1,122 @@
-# Verificación de revisiones e historial
+# Verificación de colaboración documental
 
 Fecha: 10 de diciembre de 2026.
-Base publicada: 6da71081cf1f2cec33e82a809ba7ba703ecd1506.
+Base publicada revisada: 79f121856d04d9425997f0f07f7035e267c99674.
 Carpeta: C:\Users\kaosk\source\repos\gestion-documental-versiones.
-Rama main, remoto origin en AlexC-0/gestion-documental-versiones. HEAD y main remoto coincidían; árbol inicialmente limpio. Los cambios nuevos no están publicados.
+Rama main; origin en AlexC-0/gestion-documental-versiones. HEAD y main remoto coincidían y el árbol estaba limpio al comenzar. Los cambios actuales no están publicados.
 
 ## Historia y conservación
 
-La preparación de presentación y ejemplos anterior a 6da7108 se publicó en esa base. Su documento de verificación se conserva íntegro en [history/verification-6da7108.md](history/verification-6da7108.md). Las evidencias iniciales de [EVIDENCE.md](EVIDENCE.md) no se han regenerado.
+La preparación anterior de revisiones e historial se publicó en 79f1218. Su documento se conserva íntegro en [history/verification-79f1218.md](history/verification-79f1218.md), 8943 bytes y SHA-256 00b56b58317552a77e3ef77bc7830a17f5872480cfc9f2cb22d3c7fcd2ed8e72. Las evidencias anteriores no se han regenerado.
 
-Antes de instalar o migrar se guardó .local/revisions-review/before.json con los registros de documents, revisions, audit_events e idempotency de las bases de desarrollo y pruebas. Las revisiones incluyen un SHA-256 calculado por PostgreSQL sobre bytea. El contraste posterior comprueba cada registro anterior: UUID, metadatos, referencia vigente, bytes, evento y recibo. Se conservaron también la migración inicial y todos los fixtures.
+Se capturaron documentos, revisiones con SHA-256 de bytea, eventos y recibos de desarrollo y pruebas en .local/collaboration-review/before.json. El contraste posterior comprueba cada registro anterior, no solo recuentos. Se conservaron también fixtures, migraciones aplicadas e históricos versionados.
 
 ## Entorno real
 
-Windows 10, release 10.0.19045, x64; PowerShell 5.1; Git 2.56.1; Node.js v24.13.0; npm 11.6.2; PostgreSQL real 17.12. Los informes obtienen plataforma, release, arquitectura y Node desde el proceso.
+Windows 10, release 10.0.19045, x64; PowerShell 5.1; Git 2.56.1; Node.js v24.13.0; npm 11.6.2; PostgreSQL real 17.12. Los informes detectan plataforma, release, arquitectura y Node desde el proceso.
 
-Chromium 159.0.8154.6 headless aislado sobre Windows. No se utilizó el puente ni el navegador personal. Los contextos, conexión CDP y procesos API de prueba propios se cerraron al terminar.
+Chromium 159.0.8154.6 headless aislado sobre Windows. No se utilizó el puente ni el navegador personal. Se cerraron los contextos, conexiones CDP y procesos API de prueba propios.
 
-## Comandos ejecutados y resultados
+## Comandos ejecutados
 
 | Comando | Resultado |
 | --- | --- |
 | git status --short; git branch --show-current; git remote -v; git rev-parse HEAD; git ls-remote origin refs/heads/main | Identidad, base publicada y árbol inicial limpio comprobados |
-| node --env-file=.env scripts/conservation.mjs capture | Instantánea de conservación anterior a cambios de datos |
-| npm.cmd run db:stop; npm.cmd ci; npm.cmd run db:start | Parada limpia, 147 paquetes instalados, 0 vulnerabilidades reportadas y arranque conservando datos |
-| npm.cmd run db:test:prepare | Identidad de la base aislada verificada por el entorno; migración y seed aditivo correctos |
-| npm.cmd run db:migrate | Actualización compatible de la instalación local existente |
+| $env:CONSERVATION_DIR='.local/collaboration-review'; node --env-file=.env scripts/conservation.mjs capture | Instantánea nueva, sin sobrescribir la anterior |
+| npm.cmd run db:stop; npm.cmd ci; npm.cmd run db:start | Parada limpia, 147 paquetes, 0 vulnerabilidades reportadas por instalación y arranque conservando datos |
+| npm.cmd run db:test:prepare | Identidad aislada, migración y seed aditivo correctos |
+| npm.cmd run db:migrate; npm.cmd run db:seed | Actualización local compatible y tres cuentas ficticias, sin sustituir las existentes |
 | npm.cmd run typecheck | API y React correctos |
-| npm.cmd run build | API y frontend compilados correctamente |
-| npm.cmd run test:integration | 24/24 correctas: 13 previas, 9 de revisiones y 2 de migración |
-| node --env-file=.env --import tsx --test --test-concurrency=1 tests/revisions.test.ts | 9/9 al ampliar el caso de clave repetida con bytes distintos |
-| npm.cmd run test:ui | Recorrido anterior y recorrido de revisiones correctos |
-| node --env-file=.env --import tsx tests/revisions-ui.ts | Recorrido final correcto tras mantener bloqueada la navegación hasta completar la operación |
-| node --env-file=.env scripts/conservation.mjs verify | Registros y archivos anteriores conservados |
-| node scripts/file-evidence.mjs | Nuevo manifiesto de bytes exactos y SHA-256, sin sobrescribir históricos |
+| npm.cmd run build | Compilación correcta |
+| npm.cmd run test:integration | 36/36 correctas: las 24 anteriores y 12 de colaboración |
+| npm.cmd run test:ui | Tres recorridos completos correctos: alta, revisiones y colaboración |
+| $env:CONSERVATION_DIR='.local/collaboration-review'; node --env-file=.env scripts/conservation.mjs verify | Registros y archivos anteriores conservados |
+| node scripts/file-evidence.mjs | Manifiesto nuevo de bytes exactos y SHA-256 |
 | git diff --check | Correcto |
 
-Las 13 pruebas previas mantienen sus casos; se actualizó únicamente la identificación de base y entorno del informe. Los ECONNRESET registrados al abortar deliberadamente cargas incompletas pertenecen a esas comprobaciones controladas.
+Los casos de las 24 pruebas anteriores se conservaron; sus informes se identifican ahora con la base publicada actual. Los ECONNRESET de cargas abortadas son fallos controlados de las pruebas de límites.
 
-## Migración
+## Migración y permisos SQL
 
-002_revision_history.sql amplía las restricciones de evento y operación sin modificar filas previas. Añade UPDATE únicamente sobre documents.current_revision_id y updated_at. No concede UPDATE, DELETE ni TRUNCATE sobre revisiones, eventos o recibos; tampoco permite editar título, descripción o propietario.
+003_document_access.sql tiene 2160 bytes y SHA-256 2af223ae6e7263d9cb39895dd8a25dafce367688b6e7cb33a5a4005e63a3182b.
 
-La migración inicial permanece en sus 3754 bytes y SHA-256 7810dd0001f8e49ff3499205c571c34dedfbd864155b6cca4b9a47ddf817bfbd. La migración nueva tiene 549 bytes y SHA-256 56e73fe23a717bbf9213d6815f1dc6d89ca466fbb1a50c0f81a3fc15c36a5e06. El histórico verification-6da7108.md conserva sus 7234 bytes y SHA-256 dd860464ad3c8d1e1b8a71e624c68473b8733144babc40db5a0c425518c2eaa2. Los hashes se calculan sobre bytes locales exactos; fuentes UTF-8 y LF, fixtures sin normalización.
+Las migraciones aplicadas permanecen intactas:
+- 001_initial.sql: 3754 bytes, SHA-256 7810dd0001f8e49ff3499205c571c34dedfbd864155b6cca4b9a47ddf817bfbd.
+- 002_revision_history.sql: 549 bytes, SHA-256 56e73fe23a717bbf9213d6815f1dc6d89ca466fbb1a50c0f81a3fc15c36a5e06.
 
-Bases auxiliares creadas expresamente y conservadas:
+Se crea un permiso vigente por documento/destinatario. Un trigger impide convertir al propietario en destinatario y exige que el otorgante sea el propietario. Ejecución solo recibe SELECT/INSERT/DELETE sobre concesiones y UPDATE de permiso/fecha. El anexo de auditoría recibe SELECT/INSERT y un trigger de inmutabilidad; no obtiene UPDATE, DELETE ni TRUNCATE. Las revisiones y eventos mantienen sus restricciones.
 
-- p13_test_upgrade_286d9d7a: migración inicial, seed, documento/revisión/recibo reales, instantánea, migración incremental y comparación íntegra. Revisión 2 creada después sin alterar revisión 1 ni el recibo original.
-- p13_test_install_7f181e4f: instalación nueva con ambas migraciones, seed y recorrido de dos revisiones mediante servicios reales.
+Los datos previos se contrastaron en las bases existentes. Además, p13_test_upgrade_4f8a58d7 se preparó hasta la migración anterior, con documento, dos revisiones, eventos y recibos reales. Tras aplicar colaboración, todas esas filas coincidían y document_access estaba vacía: ningún documento pasó a compartirse implícitamente.
 
-Se verificaron nombre, propietario p13_owner, rol de ejecución p13_runtime y marcador persistido p13-documentos. No se utilizó SQLite ni persistencia en memoria. Cada repetición crea recursos nuevos con nombres explícitos; no se borran bases anteriores.
+La batería anterior también verificó actualización e instalación nueva en p13_test_upgrade_c38f2cf6 y p13_test_install_c5436376. Todas son bases auxiliares propias, con propietario, rol y marcador verificados, conservadas sin borrados. No se utilizó SQLite ni persistencia en memoria.
 
-Evidencias: .local/evidence/migration-8048c6a9-2431-45a2-af0a-261fe10a16b1/migration.json y .local/evidence/migration-d5309245-283f-49f1-b7f8-a2ce72d40925/migration.json.
+Criterio de hashes: bytes locales exactos, sin normalización previa. Fuentes UTF-8 y LF; fixtures conservados sin recodificación. El manifiesto identifica cada archivo por ruta, cantidad de bytes y SHA-256.
 
-## Integración
+## Matriz y replays
 
-La batería verifica:
+| Actor | Detalle/historial/descarga | Añadir revisión | Administrar/seleccionar accesos |
+| --- | --- | --- | --- |
+| Propietario | Permitido | Permitido | Permitido |
+| Editor | Permitido | Permitido | 403 |
+| Lector | Permitido | 403 | 403 |
+| Sin acceso | 404 | 404 | 404 |
+| Sin sesión | 401 | 401 | 401 |
 
-- Creación de revisión 2 e historial [2,1], campos completos y dos descargas exactas distintas.
-- Creación de 3 y replay de 2 con su clave y cuerpo originales: devuelve 2, mantiene 3 y conserva vigente, filas, eventos y recibos.
-- Misma clave con otro motivo o bytes distintos: 409 sin escrituras.
-- Dos cambios diferentes desde igual base: 201 y 409; solo se prepara otro envío después de consultar la vigente.
-- Dos reintentos concurrentes iguales: mismo resultado y una sola revisión, evento y recibo.
-- Fallo interno inducido después de revisión, vigente, evento y recibo, antes del commit: rollback completo y reintento legítimo correcto. Sin endpoint ordinario de fallo.
-- Historial, descargas y replay protegidos: 401 sin sesión/inactivo, 404 ajeno/inexistente.
-- Validación compartida de archivo, motivo y UUID de partida.
-- Permisos adicionales mínimos y cuatro cargas simultáneas compartidas.
+El listado incorpora solo documentos propios o con concesión vigente. Se contrastaron permission y owned, ausencia de descubrimiento y cuerpo 404 equivalente al inexistente.
 
-Informe completo inicial: .local/evidence/integration-9e858b82-c727-4285-97d3-ce0d1b438902/integration.json.
-Informes nuevos: .local/evidence/revisions-aaeab337-2681-4902-99b9-638dbc075240/revisions.json y .local/evidence/revisions-3a7b43b0-0023-432e-81cb-11a83c47c49b/revisions.json.
+Un editor creó revisión 2. Al reducirlo a lector, repetir la clave confirmada devolvió 403; tras revocar, devolvió 404. La revisión, vigente, eventos y recibos no se duplicaron ni cambiaron. El propietario mantuvo acceso.
+
+El directorio exige prefijo de dos caracteres, devuelve como máximo diez cuentas activas y solo id/username. Se prepararon doce coincidencias ficticias y se obtuvieron diez. La repetición del seed conservó identificadores, nombres, hashes de contraseña y estados activos de las cuentas existentes; no se publican esos hashes.
+
+## Auditoría, rollback y concurrencia
+
+Conceder lector, cambiar a editor y revocar produjo exactamente access.granted, access.changed y access.revoked, con destinatario y valores anterior/nuevo. Repetir el estado deseado no añadió eventos. La clave compuesta mantuvo un único permiso vigente. La ejecución no puede actualizar, borrar ni truncar los detalles de auditoría.
+
+Un fallo interno controlado después de escribir concesión y auditoría revirtió todo. Otra prueba desactivó al actor antes del commit: se releyó la sesión y no se confirmó el cambio. El estado se restauró en finally. No hay un endpoint ordinario para inducir fallos.
+
+Los ensayos observaron wait_event_type=Lock en pg_stat_activity:
+- Revocación retenida bajo bloqueo, revisión esperando y revocación confirmada primero: 404 y ninguna revisión parcial.
+- Reducción a lector confirmada primero: 403 y ninguna revisión parcial.
+- Revisión con bloqueo primero: confirmó revisión 2; la revocación posterior denegó el replay con 404.
+
+La regla es transaccional sobre la cabecera; no depende de un mutex de proceso ni de permisos cacheados en el cliente.
+
+Informe: .local/evidence/collaboration-9bfcfd03-05de-42d6-b047-50b38bb994d7/collaboration.json.
+Regresión: .local/evidence/integration-98084797-7996-4867-8f56-cbd4ddce7bed/integration.json y .local/evidence/revisions-ad623d4b-992f-45e9-9885-444863b7b075/revisions.json.
 
 ## Interfaz
 
-Recorrido previo conservado: .local/evidence/ui-532aa312-211f-435d-98b8-434e0a6dc354/ui.json.
-Recorrido final de revisiones: .local/evidence/revisions-ui-eb3ee034-3edc-4ab4-9e9e-26dc528b11f2/revisions-ui.json.
-Una ejecución correcta anterior se conserva en .local/evidence/revisions-ui-cf6fcd5c-7c46-4cfe-b1dc-2f0ed8efa924.
+Recorrido final: .local/evidence/collaboration-ui-a7c7a050-2878-4dce-8cbb-9c30ffb858ca/collaboration-ui.json.
+Documento: 404adf03-e2b6-4b14-926c-10a7bf0634fa.
 
-Documento final: c4d89452-3453-4ce9-84bc-c44d539db3a9.
+Ana concedió lector a bruno.demo y editor a carla.demo desde React. El lector abrió y descargó; la editora añadió revisión 2 sin poder compartir. Las tres cuentas autorizadas consultaron exactamente el mismo historial.
 
-| Descarga desde el mismo historial | UUID de revisión | Bytes | SHA-256 |
-| --- | --- | ---: | --- |
-| Revisión 1, PNG | 419ebafc-98b7-4314-a18c-2d11f666548a | 540 | 17644cd9ab1bba9ca8cac0886a7922360c15d12a58dcc0911fc9b225ce0fc09a |
-| Revisión 2, TXT | 01b79fb9-4f41-4510-b4b6-231dff5f3c53 | 106 | 943fe253548e4c864a0122ee73ac88727ac0bbb535656c014d1bc43a1166bb76 |
+| Descarga del lector | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Revisión 1, PNG | 540 | 17644cd9ab1bba9ca8cac0886a7922360c15d12a58dcc0911fc9b225ce0fc09a |
+| Revisión 2, TXT | 106 | 943fe253548e4c864a0122ee73ac88727ac0bbb535656c014d1bc43a1166bb76 |
 
-Ambas descargas se compararon directamente byte a byte con sus fixtures. Las peticiones del navegador usaron el UUID seleccionado, sin depender de la vigente.
+Ambas se compararon directamente byte a byte con los fixtures. Las peticiones usaron el UUID de cada revisión seleccionada.
 
-Se interrumpió con CDP la respuesta de la subida real de revisión 2 después del commit. Se creó revisión 3 antes de pulsar Reintentar revisión pendiente. La interfaz devolvió 2, mostró 3 vigente y mantuvo todos los recuentos y updated_at. Misma clave en ambos envíos.
+Al reducir la editora a lector, una petición real de revisión devolvió 403; la vista mostró Lector y retiró el formulario. Al revocar cada destinatario, la actualización mostró la denegación, limpió el detalle y ocultó el documento. UUID conocidos devolvieron 404. El propietario conservó el control y sin sesión se obtuvo 401. Sin errores de ejecución de página.
 
-Después se provocó una base obsoleta: se creó 4 por otra petición del mismo propietario y se envió desde la interfaz con base 3. Resultado 409, sin reenvío automático. Fue obligatorio consultar 4 antes de preparar y guardar 5. Historial final [5,4,3,2,1].
+La ejecución completa preservó también:
+- Alta: .local/evidence/ui-f8e40b31-7e7d-402b-94f1-214e7cf160c4/ui.json.
+- Revisiones: .local/evidence/revisions-ui-8c5922c7-f981-4444-b01f-1afe1a057438/revisions-ui.json, incluido replay de 2 después de 3 y consulta explícita de la vigente ante 409.
+- Un recorrido de colaboración correcto anterior en .local/evidence/collaboration-ui-de1d171e-faa1-4a07-bf2f-89a54e75a446.
 
-Comprobados número, fecha, autor, motivo, nombre, tamaño, SHA-256 y distintivo de vigente. Sin sesión: 401; otra cuenta: 404 en historial y ambas descargas, sin documento en listado. Sin errores de ejecución de página ni desbordamiento a 375 px. El lector de artefactos necesitó dos reintentos acotados de lectura Windows; no reintenta credenciales.
+## Ensayos corregidos y conservados
 
-No hubo ensayos fallidos nuevos en esta ejecución. Se mantienen los fallos históricos y sus correcciones en los documentos y rutas anteriores.
+- .local/evidence/collaboration-ui-1e0548cb-4d73-4ccc-89e8-12beb590218a/failure.json: el selector no se localizaba por la etiqueta exacta. Se añadieron nombres accesibles explícitos a Destinatario y Permiso. El recorrido posterior pasó.
+- .local/evidence/revisions-ui-5639f198-3764-4f61-a537-565a427bc707/failure.json: EPERM al copiar un artefacto de descarga en Windows. Se añadió un reintento acotado solo a la copia local EPERM/EBUSY. No repite peticiones de subida ni credenciales y los bytes se comparan después. La ejecución completa posterior pasó.
+- La primera ampliación del ensayo de migración emitió una advertencia por consultas encoladas en el mismo cliente. Se ejecutan ahora secuencialmente; la ejecución final no la emitió.
+
+No se borraron documentos, revisiones, eventos ni recibos para obtener una comprobación válida.
 
 ## Revisión editorial y límites
 
-Revisados archivos propios modificados y nuevos, nombres, interfaz, mensajes, ejemplos e informes. Se conservan licencias, créditos, contratos HTTP, identificadores técnicos compatibles y referencias históricas verificadas. Se conservan los nombres y contratos de cookie, cabecera, esquema, roles y marcador, y los bytes de los fixtures originales.
+Revisados archivos propios nuevos y existentes, nombres, contenido, interfaz, ejemplos y salidas visibles. Créditos, licencias, referencias técnicas compatibles y evidencias históricas se conservan. Se mantienen nombres de base/esquema/roles, marcador persistido, cookie y cabeceras; no se usan como marca pública.
 
-El alcance sigue limitado al propietario. Colaboración, búsqueda, edición de metadatos y auditoría consultable quedan pendientes. Tampoco se acredita capacidad medida, despliegue productivo, restauración ni alternativa Docker. Publicación de código y funcionamiento local se distinguen expresamente.
+Las vistas se actualizan por foco, acción explícita o respuesta de permiso denegado, sin notificación push. La revocación afecta a las siguientes solicitudes; no retira copias recibidas ni cancela descargas autorizadas antes de confirmar. Las concesiones no se reenvían automáticamente tras errores de red.
+
+Búsqueda documental, edición de metadatos y auditoría consultable siguen pendientes. También restauración, capacidad, despliegue productivo y alternativa Docker. El cierre global permanece abierto; no hay bloqueos pendientes para la colaboración local comprobada.

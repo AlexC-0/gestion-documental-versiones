@@ -15,8 +15,13 @@
 - Recibir y validar bytes con límites antes de abrir la transacción. No recodificar contenido.
 - Navegador personal: verificar primero la ventana autorizada de Gestión documental. En pruebas aisladas, registrar sistema y navegador reales y cerrar solo procesos y conexiones propios.
 - Registrar comprobaciones ejecutadas y pendientes por separado, con comandos y resultados; conservar ensayos fallidos corregidos.
-- Usar Gestión documental como nombre público y nombres del dominio para describir funcionalidades y cambios. Revisiones e historial implementados; colaboración, búsqueda y edición de metadatos pendientes.
+- Usar Gestión documental como nombre público y nombres del dominio para describir funcionalidades y cambios. Revisiones, historial y colaboración implementados; búsqueda documental y edición de metadatos pendientes.
 - Documenta objetivos, configuración, funcionalidades, decisiones, comprobaciones y limitaciones con redacción técnica directa. Excluye relatos de conversaciones, asignaciones personales, firmas automáticas y detalles internos de elaboración.
-- Para añadir revisiones: autorizar, bloquear clave por actor/operación, bloquear documento del propietario, releer sesión y resolver recibo antes de validar la base vigente. No reabrir ni modificar revisiones anteriores.
+- Para añadir revisiones: autorizar, bloquear clave por actor/operación, bloquear la cabecera del documento, releer sesión y resolver recibo antes de validar la base vigente. No reabrir ni modificar revisiones anteriores.
 - Confirmar revisión, referencia vigente, evento y recibo en una sola transacción. Ante base obsoleta: 409 y decisión explícita después de consultar la vigente.
 - Las pruebas de migración usan bases propias p13_test_upgrade_<uuid> y p13_test_install_<uuid>; verificar identidad y conservar sus evidencias. No borrar ni reutilizar recursos ajenos.
+- Permisos efectivos: propietario administra y escribe; editor escribe revisiones y lee; lector solo lee/descarga. Sin acceso: 404; sin sesión: 401; capacidad insuficiente sobre documento accesible: 403.
+- Revisiones y cambios de acceso bloquean la misma cabecera. Releer sesión y permiso después de esperar y antes de commit/replay. Una revocación o reducción confirmada primero deniega la revisión pendiente.
+- El propietario no se representa como concesión revocable. Un permiso vigente por documento/destinatario; concesiones, cambios y revocaciones se auditan junto al cambio en la misma transacción.
+- Selector de destinatarios solo para el propietario: cuentas activas, prefijo mínimo de dos caracteres, máximo diez resultados e identificador/nombre sin datos de sesión.
+- Mantener las 24 pruebas anteriores y las evidencias nuevas en rutas independientes. El seed añade cuentas ficticias sin sustituir ni reactivar las existentes.

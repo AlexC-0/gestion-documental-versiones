@@ -1,5 +1,5 @@
 export interface Session {user:{id:string;username:string};csrf:string}
-export interface Document {id:string;title:string;description:string;tags:string[];created_at:string;updated_at:string;revision_id:string;revision:number;filename:string;mime:string;size:number;sha256:string}
+export interface Document {permission:'owner'|'editor'|'reader';owned:boolean;id:string;title:string;description:string;tags:string[];created_at:string;updated_at:string;revision_id:string;revision:number;filename:string;mime:string;size:number;sha256:string}
 export class ApiError extends Error {constructor(public status:number,message:string){super(message);}}
 export async function api<T>(url:string,options:RequestInit={},csrf?:string):Promise<T> {
  const headers=new Headers(options.headers);
@@ -11,3 +11,5 @@ export async function api<T>(url:string,options:RequestInit={},csrf?:string):Pro
  }
  return response.status===204?undefined as T:response.json();
 }
+
+export const permissionName={owner:'Propietario',editor:'Editor',reader:'Lector'};

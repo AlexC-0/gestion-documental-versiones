@@ -1,4 +1,5 @@
 import {readFileSync,readdirSync} from 'node:fs';
+import {ensureDemoAccounts} from './demo-accounts.mjs';
 import {createHash,randomBytes,scrypt as derive} from 'node:crypto';
 import {promisify} from 'node:util';
 const scrypt=promisify(derive);
@@ -25,8 +26,8 @@ export async function migrate(c,database,through) {
 export async function seed(c) {
  const marker=await c.query('SELECT project FROM p13.project_identity');
  if(marker.rows[0]?.project!=='p13-documentos')throw Error('Marcador de Gestión documental ausente.');
- const credentials=JSON.parse(readFileSync('.local/credentials.json','utf8'));
- for(const account of credentials.accounts) {
+ const accounts=ensureDemoAccounts();
+ for(const account of accounts) {
   const salt=randomBytes(16).toString('hex');
   const hash=await scrypt(account.password,salt,64,{N:16384,r:8,p:1,maxmem:64*1024*1024});
   await c.query('INSERT INTO p13.users(username,password_hash) VALUES($1,$2) ON CONFLICT(username) DO NOTHING',[account.username,'scrypt$'+salt+'$'+hash.toString('hex')]);

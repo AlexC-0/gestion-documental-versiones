@@ -5,7 +5,7 @@ export interface Revision {
  id:string;number:number;created_at:string;author:{id:string;username:string};
  reason:string;filename:string;mime:string;size:number;sha256:string;current:boolean;
 }
-interface History {document_id:string;current_revision_id:string;revisions:Revision[]}
+interface History {permission:'owner'|'reader'|'editor';document_id:string;current_revision_id:string;revisions:Revision[]}
 interface Props {
  document:Document;csrf:string;onChanged:()=>Promise<void>;
  onAuthError:(error:unknown)=>void;onIntentChange:(pending:boolean)=>void;
@@ -19,17 +19,20 @@ export function RevisionHistory({document,csrf,onChanged,onAuthError,onIntentCha
  const latest=history?.revisions.find(row=>row.current);
  function fail(e:unknown) {
   setError(e instanceof TypeError?'No se pudo conectar con el servidor. Conserva este documento abierto y reintenta.':e instanceof Error?e.message:'No se pudo completar la solicitud.');
-  if(e instanceof ApiError&&e.status===401)onAuthError(e);
+  if(e instanceof ApiError&&[401,403,404].includes(e.status))onAuthError(e);
  }
  async function load() {
   setLoading(true);
   try {
    const result=await api<History>('/api/documents/'+document.id+'/revisions');
-   setHistory(result);return result;
+   setHistory(result);
+   if(result.permission!==document.permission)await onChanged();
+   return result;
   }finally{setLoading(false);}
  }
- useEffect(()=>{void load().catch(fail);},[document.id,document.revision_id]);
+ useEffect(()=>{void load().catch(fail);},[document.id,document.revision_id,document.permission]);
  useEffect(()=>{onIntentChange(pending||busy);return()=>onIntentChange(false);},[pending,busy,onIntentChange]);
+ useEffect(()=>{if(document.permission==='reader'){intent.current=null;setPending(false);setConflict(false);}},[document.permission]);
  async function submit(event:FormEvent<HTMLFormElement>) {
   event.preventDefault();if(busy||conflict)return;
   if(!intent.current) {
@@ -85,7 +88,7 @@ export function RevisionHistory({document,csrf,onChanged,onAuthError,onIntentCha
     <dt>SHA-256</dt><dd className="mono hash">{row.sha256}</dd></dl>
    <button className="quiet" disabled={downloading!==null} onClick={()=>download(row)}>{downloading===row.id?'Descargando…':'Descargar revisión '+row.number}</button>
   </li>)}</ol>
-  <section className="new-revision" aria-labelledby="new-revision-title">
+  {document.permission!=='reader'?<section className="new-revision" aria-labelledby="new-revision-title">
    <h2 id="new-revision-title">Añadir revisión</h2>
    <p className="caption">Revisión de partida: {pending?history?.revisions.find(row=>row.id===intent.current?.base)?.number??document.revision:latest?.number??document.revision}. Se conservarán todas las revisiones anteriores.</p>
    <form ref={form} onSubmit={submit} aria-label="Añadir revisión">
@@ -102,6 +105,6 @@ export function RevisionHistory({document,csrf,onChanged,onAuthError,onIntentCha
     <button className="quiet" disabled={busy} onClick={reviewCurrent}>Consultar revisión vigente</button>
     <button className="quiet" disabled={busy||!reviewed} onClick={prepareOnCurrent}>Preparar cambio sobre la vigente</button>
    </div>}
-  </section>
+  </section>:<p className="caption">Tienes acceso de lector: puedes consultar y descargar este historial.</p>}
  </section>;
 }

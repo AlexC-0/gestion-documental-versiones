@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {saveDownload} from './download-artifact.js';
 import {environment} from '../scripts/environment.mjs';
 import { chromium } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
@@ -55,7 +56,7 @@ try {
  await page.getByText(sha256(original),{exact:true}).first().waitFor();
  const downloadEvent=page.waitForEvent('download');await page.getByRole('button',{name:'Descargar archivo'}).click();
  const dl=await downloadEvent;assert.equal(await dl.failure(),null);
- await dl.saveAs(evidenceDir+'/ui-descarga.png');
+ await saveDownload(dl,evidenceDir+'/ui-descarga.png');
  const actual=await readDownloaded(evidenceDir+'/ui-descarga.png');
  assert.deepEqual(actual,original);assert.equal(sha256(actual),sha256(original));
  await page.screenshot({path:evidenceDir+'/ui-documento.png',fullPage:true});
@@ -109,6 +110,6 @@ try {
  const anonymous=await browser.newContext();assert.equal((await anonymous.request.get(base+downloadPath)).status(),401);await anonymous.close();
  await page.getByRole('button',{name:'Cerrar sesión'}).click();await page.getByRole('heading',{name:'Iniciar sesión'}).waitFor();
  assert.equal((await context.request.get(base+downloadPath)).status(),401);assert.deepEqual(errors,[]);
- const result={baseline:'6da71081cf1f2cec33e82a809ba7ba703ecd1506',evidenceDirectory:evidenceDir,presentation:{title:await page.title(),brand:'GD',accessibleName:'Gestión documental'},environment:environment(),browser:{name:'Chromium aislado',version:browser.version(),headless:true},database:'p13_test',document:id,revision:1,fixture:'tests/fixtures/muestra-color.png',download:evidenceDir+'/ui-descarga.png',size:original.length,sha256:sha256(original),bytesEqual:actual.equals(original),anonymous:401,otherAccount:404,otherDetail:404,otherListHidden:true,logout:401,mobileOverflow:false,downloadReadRetries,pageErrors:errors,lostResponseAfterCommit:{simulated:true,sameKey:true,documents:1,id:committed!.id}};
+ const result={baseline:'79f121856d04d9425997f0f07f7035e267c99674',evidenceDirectory:evidenceDir,presentation:{title:await page.title(),brand:'GD',accessibleName:'Gestión documental'},environment:environment(),browser:{name:'Chromium aislado',version:browser.version(),headless:true},database:'p13_test',document:id,revision:1,fixture:'tests/fixtures/muestra-color.png',download:evidenceDir+'/ui-descarga.png',size:original.length,sha256:sha256(original),bytesEqual:actual.equals(original),anonymous:401,otherAccount:404,otherDetail:404,otherListHidden:true,logout:401,mobileOverflow:false,downloadReadRetries,pageErrors:errors,lostResponseAfterCommit:{simulated:true,sameKey:true,documents:1,id:committed!.id}};
  writeFileSync(evidenceDir+'/ui.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result,null,2));
 }finally{await context.close();await browser.close();await app.close();}
