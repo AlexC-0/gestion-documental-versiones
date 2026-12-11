@@ -1,0 +1,24 @@
+import {createHash} from 'node:crypto';
+import {existsSync,mkdirSync,readFileSync,writeFileSync,renameSync,statSync} from 'node:fs';
+import {createWriteStream} from 'node:fs';
+import {Readable} from 'node:stream';
+import {pipeline} from 'node:stream/promises';
+import {execFileSync} from 'node:child_process';
+import {resolve} from 'node:path';
+const dir=resolve('.local/tools/postgresql-17.12'),receipt=dir+'/tools.json';
+if(existsSync(receipt)){console.log('Herramientas locales disponibles: '+dir);process.exit(0);}
+if(existsSync(dir))throw Error('La carpeta de herramientas ya existe sin recibo válido; conservarla y revisar antes de repetir.');
+mkdirSync(dir,{recursive:true});
+const source='https://get.enterprisedb.com/postgresql/postgresql-17.12-1-windows-x64-binaries.zip';
+const archive=dir+'/postgresql-binaries.zip',partial=archive+'.partial';
+const response=await fetch(source,{signal:AbortSignal.timeout(600000)});
+if(!response.ok||!response.body)throw Error('No se pudieron descargar las herramientas PostgreSQL: HTTP '+response.status);
+await pipeline(Readable.fromWeb(response.body),createWriteStream(partial,{flags:'wx'}));
+if(Number(response.headers.get('content-length'))&&statSync(partial).size!==Number(response.headers.get('content-length')))throw Error('Descarga incompleta.');
+renameSync(partial,archive);
+execFileSync('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-File','scripts/extract-postgres-tools.ps1','-Archive',archive,'-Destination',dir+'/bin'],{stdio:'inherit',windowsHide:true});
+const version=execFileSync(dir+'/bin/pg_dump.exe',['--version'],{encoding:'utf8',windowsHide:true}).trim();
+const restoreVersion=execFileSync(dir+'/bin/pg_restore.exe',['--version'],{encoding:'utf8',windowsHide:true}).trim();
+if(!version.includes('17.12')||!restoreVersion.includes('17.12'))throw Error('Versión de herramientas no reconocida.');
+writeFileSync(receipt,JSON.stringify({source,bytes:statSync(archive).size,sha256:createHash('sha256').update(readFileSync(archive)).digest('hex'),criterion:'SHA-256 calculado de los bytes descargados; no es una firma del distribuidor',version,restoreVersion},null,2)+'\n');
+console.log(JSON.stringify({directory:dir,version,restoreVersion,archiveBytes:statSync(archive).size}));

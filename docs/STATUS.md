@@ -1,42 +1,35 @@
 # Estado de Gestión documental
 
-Fecha: 10 de diciembre de 2026.
+Fecha: 11 de diciembre de 2026.
 
-## Base publicada y cambios locales
+## Base publicada y candidato local
 
 Carpeta: C:\Users\kaosk\source\repos\gestion-documental-versiones.
 Rama main; origin: https://github.com/AlexC-0/gestion-documental-versiones.git.
-HEAD y base publicada revisada: 592991c561f095290af63a247ade8cc71a9d86bb.
-El árbol estaba limpio al comenzar. Los cambios actuales son locales, sin staging, commit ni push. La publicación del código no despliega la aplicación.
+HEAD y base publicada revisada: d7e83de5dcf0fb959d85682ee46c8def9036421d. El árbol estaba limpio al comenzar. Los cambios operativos siguen locales, sin staging, commit ni push.
 
-La colaboración anterior a 592991c ya quedó publicada. Su verificación se conserva íntegra en [el histórico](history/verification-592991c.md). Sus evidencias permanecen separadas de las nuevas comprobaciones de organización y consulta.
+La organización y consulta anteriores ya estaban publicadas en d7e83de. Su [verificación histórica](history/verification-d7e83de.md) se conserva íntegra. La publicación del código no despliega ni mantiene un servicio arrancado.
 
-## Implementado
+## Aceptación local de V1
 
-Sesión, alta privada, documentos propios/compartidos, detalle, revisiones con motivo, historial y descarga exacta por UUID. Propietario administra lector/editor, cambia acceso y revoca.
+Comprobadas instalación limpia desde fuentes actuales, configuración nueva, migraciones, seed aditivo, compilación y arranque de la API real con p13_runtime. Respaldo y restauración en clústeres aislados: filas, UUID, relaciones, restricciones, privilegios, revisiones, metadatos, permisos, auditoría, sesiones, recibos y migraciones comparados.
 
-Propietario y editor editan título, descripción y etiquetas normalizadas. La versión de metadatos es independiente de las revisiones del archivo. Un conflicto conserva el borrador y exige consultar el estado antes de preparar otra solicitud. Ante pérdida de respuesta se mantiene clave/cuerpo para recuperar el mismo recibo sin duplicar auditoría, incluso si hay metadatos posteriores.
+Conjunto medido: 241 documentos, 721 revisiones, 200 accesos vigentes, cuatro cuentas ficticias y 39534754 bytes de contenido. Se descargaron PNG/TXT con igualdad binaria y SHA-256 tras recuperar. El acceso revocado quedó denegado y los replays antiguos conservaron resultado y recuentos. La editora añadió revisión 4 en la copia; el origen mantuvo revisión 3.
 
-La búsqueda combina texto literal por título/descripción, todas las etiquetas y propiedad mediante AND. La autorización SQL precede a recuentos y páginas. El cliente distingue carga, vacío, sin coincidencias y error, reinicia la página y descarta respuestas tardías.
+PostgreSQL y API de instalación/recuperación se reiniciaron. El estado completo permaneció y siguieron funcionando sesión, permisos, descargas y recibos. Los respaldos alterados o incompletos fueron rechazados. El control de production sigue exigiendo HTTPS/cookie Secure.
 
-Actividad del documento es paginada y exclusiva del propietario; incluye los eventos históricos y los detalles pertinentes de revisiones, metadatos y accesos. Lectores y editores conservan historial. Sin sesión: 401; sin acceso: mismo 404 que inexistente; capacidad insuficiente: 403.
+La [matriz](ACCEPTANCE.md), el [acta de cierre técnico](CLOSURE.md) y el recibo inmutable documentan los criterios locales satisfechos. El cierre corresponde al candidato identificado por huellas, todavía sin publicar.
 
-Edición, revisión y cambios de acceso comparten bloqueo documental. Tras esperar se releen sesión y permiso y se comprueban antes de commit/replay. Los eventos, revisiones y recibos permanecen inmutables para ejecución.
+## Comprobaciones y estado de procesos
 
-## Comprobado
+npm ci, tipos, compilación, 50/50 pruebas de integración y cuatro recorridos de interfaz correctos. Además, test:operations comprobó instalación, recuperación, reinicio y medición con PostgreSQL 17.12 y Chromium aislado 159.0.8154.6 en Windows 10 19045. Conservación histórica y git diff --check correctos.
 
-npm ci, tipos, compilación, 50/50 pruebas de integración —36 anteriores y 14 nuevas— y cuatro recorridos completos de interfaz. La expectativa SQL anterior se amplió para permitir metadatos y seguir denegando cambios de propietario. El selector de descripción del recorrido original se acotó a su formulario al añadir la búsqueda.
+Todas las bases, carpetas y evidencias se conservan en rutas nuevas. Los seis clústeres de validación, incluidos los intentos corregidos, están detenidos. El PostgreSQL documental original, inicialmente detenido y arrancado para estas comprobaciones, volvió a quedar detenido. No se utilizó el navegador personal.
 
-PostgreSQL real 17.12; Windows 10 19045, Node.js 24.13.0 y Chromium aislado 159.0.8154.6. Sin navegador personal. Descarga del original tras editar, buscar y consultar historial: 540 bytes, igualdad binaria y SHA-256 contrastados. La actividad identificó autor, cambios y permiso exclusivo del propietario.
+Comandos de respaldo/restauración/arranque/diagnóstico: [OPERATIONS.md](OPERATIONS.md). Resultados y límites exactos: [VERIFICATION.md](VERIFICATION.md). Para uso habitual: db:start y start desde la raíz.
 
-Probados conflicto concurrente, respuesta perdida tras commit, replay antiguo sin duplicados, rollback, revocación y reducción con espera real en PostgreSQL, filtros sin descubrimiento, estados visuales y respuesta tardía. Migración sobre colaboración previa y en instalación nueva; conservación de registros y archivos históricos correcta.
+## Evolución futura y límites
 
-Resultados, comandos, rutas nuevas y ensayos corregidos: [VERIFICATION.md](VERIFICATION.md).
+Despliegue expuesto, HTTPS y Docker no formaban parte de la aceptación local y siguen sin validación operativa. No hay garantía de capacidad productiva, ensayo de saturación, RPO/RTO comprometido, antivirus, notificación push ni retirada de copias descargadas. Las intenciones pendientes viven solo en la pestaña y la paginación puede desplazarse con altas entre consultas.
 
-## Pendiente operativo
-
-Restauración desde respaldo, medición de capacidad, instalación productiva y arranque reproducibles, HTTPS/cookie Secure y aceptación del despliegue. Docker permanece sin validación local. El cierre global de V1 continúa abierto.
-
-Las intenciones pendientes viven solo en la pestaña. No hay notificación push ni retirada de copias descargadas. La paginación offset puede desplazarse con altas concurrentes entre páginas. El índice y los filtros se han comprobado en las bases locales, sin afirmar capacidad ni migración sin bloqueo a escala productiva.
-
-No hay bloqueos pendientes para los recorridos locales implementados.
+No quedan criterios locales de V1 pendientes. Cualquier ampliación debe definirse como trabajo nuevo; la seguridad existente se conserva.

@@ -13,7 +13,7 @@ import {assertTestDatabase,login,multipart} from './helpers.js';
 let app:Awaited<ReturnType<typeof buildApp>>,base:string,pool:pg.Pool,owner:pg.Pool,ana:Awaited<ReturnType<typeof login>>,bruno:typeof ana;
 const png=readFileSync('tests/fixtures/muestra-color.png'),txt=readFileSync('tests/fixtures/guia-archivo.txt');
 const run=randomUUID(),directory='.local/evidence/revisions-'+run;
-const evidence:Record<string,unknown>={baseline:'592991c561f095290af63a247ade8cc71a9d86bb',environment:environment(),run};
+const evidence:Record<string,unknown>={baseline:'d7e83de5dcf0fb959d85682ee46c8def9036421d',environment:environment(),run};
 type Receipt={id:string;revision_id:string;revision:number};
 let first:Receipt,second:Receipt,third:Receipt,secondKey:string;
 const headers=(a=ana)=>({Cookie:a.cookie,Origin:base,'X-P13-Request':'1','X-CSRF-Token':a.csrf});

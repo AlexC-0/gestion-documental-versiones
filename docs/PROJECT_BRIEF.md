@@ -2,7 +2,7 @@
 
 ## Propósito
 
-Conservar documentos originales y sus revisiones, organizarlos mediante metadatos y localizar únicamente los que cada cuenta puede consultar. Referencia orientativa: cientos de documentos y hasta 1 GiB de contenido; no es una cuota ni una capacidad medida.
+Conservar documentos originales y sus revisiones, organizarlos mediante metadatos y localizar únicamente los que cada cuenta puede consultar. La aceptación local midió 241 documentos, 721 revisiones y 39534754 bytes de contenido. La referencia de hasta 1 GiB no se midió y no constituye una cuota ni una garantía.
 
 ## Implementado
 
@@ -27,12 +27,14 @@ Dos ediciones distintas con la misma base producen una confirmada y otra 409. Re
 
 Texto, etiquetas y propiedad no exponen títulos, etiquetas ni cantidades de documentos ajenos. El propietario consulta su actividad; lector y editor reciben 403 en esa consulta y conservan historial. Sin acceso: mismo 404 que inexistente; sin sesión: 401.
 
-La migración incremental se comprueba sobre datos previos con colaboración y en instalación nueva. Se conservan las 36 pruebas anteriores, adaptando únicamente la expectativa de los permisos SQL de metadatos ahora necesarios, y se añaden 14 comprobaciones significativas. Los recorridos visuales anteriores se mantienen.
+La migración incremental se comprueba sobre datos previos con colaboración y en instalación nueva. Se conservan las 50 pruebas de integración y los cuatro recorridos de interfaz. La aceptación operativa añade instalación limpia, recuperación, reinicio y medición en copias aisladas, sin eliminar las comprobaciones anteriores.
 
 Resultados ejecutados y evidencias: [VERIFICATION.md](VERIFICATION.md).
 
-## Aceptación operativa pendiente
+## Aceptación local V1
 
-Restauración comprobada desde respaldo, medición de capacidad, instalación y arranque reproducibles de producción, HTTPS/cookie Secure y aceptación del despliegue. La alternativa Docker no se ha validado en este entorno. El cierre global de V1 permanece pendiente de esas comprobaciones; no se confunde código publicado con servicio desplegado.
+El objetivo de esta versión es una aplicación local reproducible. Se verificaron instalación de fuentes actuales con configuración nueva, migraciones y seed aditivo, arranque con el rol de ejecución, recuperación desde respaldo consistente y conservación tras reiniciar PostgreSQL y la API. Se compararon datos, UUID, relaciones, recuentos, privilegios y huellas; se descargaron dos revisiones distintas y se confirmó una operación nueva en la copia. La matriz y el acta sitúan el cierre técnico en el candidato local comprobado.
+
+HTTPS, despliegue externo y Docker son evolución futura y no bloquean la aceptación local. El código mantiene la protección de production: HTTPS y cookie Secure. Publicar código en GitHub no despliega un servicio. Véanse [ACCEPTANCE.md](ACCEPTANCE.md) y [CLOSURE.md](CLOSURE.md).
 
 No hay administración pública de usuarios, antivirus, notificación push ni retirada de copias descargadas. Las intenciones pendientes solo viven en la pestaña. La paginación offset puede desplazarse con altas concurrentes entre páginas. No se afirma migración sin bloqueo ni rendimiento a escala productiva.

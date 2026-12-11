@@ -160,7 +160,7 @@ try {
  await page.getByRole('button',{name:'Cerrar sesión'}).click();await page.getByRole('heading',{name:'Iniciar sesión'}).waitFor();
  assert.equal((await context.request.get(base+'/api/documents/'+document+'/revisions')).status(),401);
  assert.deepEqual(errors,[]);
- const result={baseline:'592991c561f095290af63a247ade8cc71a9d86bb',environment:environment(),browser:{name:'Chromium aislado',version:browser.version(),headless:true},document,downloads,replay:{returned:2,current:3,countsUnchanged:true,sameKey:true},conflict:{status:409,reviewRequired:true,explicitRebase:5},history:[5,4,3,2,1],authorization:{anonymous:401,foreign:404,hidden:true},readRetries,pageErrors:errors};
+ const result={baseline:'d7e83de5dcf0fb959d85682ee46c8def9036421d',environment:environment(),browser:{name:'Chromium aislado',version:browser.version(),headless:true},document,downloads,replay:{returned:2,current:3,countsUnchanged:true,sameKey:true},conflict:{status:409,reviewRequired:true,explicitRebase:5},history:[5,4,3,2,1],authorization:{anonymous:401,foreign:404,hidden:true},readRetries,pageErrors:errors};
  writeFileSync(directory+'/revisions-ui.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify({directory,...result},null,2));
 }catch(error) {
  writeFileSync(directory+'/failure.json',JSON.stringify({environment:environment(),browser:browser.version(),stage,error:error instanceof Error?error.message:String(error)},null,2)+'\n');

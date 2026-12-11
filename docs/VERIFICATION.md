@@ -1,114 +1,147 @@
-# Verificación de organización y consulta documental
+# Verificación de aceptación operativa local V1
 
-Fecha: 10 de diciembre de 2026.
-Base publicada revisada: 592991c561f095290af63a247ade8cc71a9d86bb.
+Fecha: 11 de diciembre de 2026.
+Base publicada revisada: d7e83de5dcf0fb959d85682ee46c8def9036421d.
 Carpeta: C:\Users\kaosk\source\repos\gestion-documental-versiones.
-Rama main y remoto origin en AlexC-0/gestion-documental-versiones. HEAD y main remoto coinciden con esa base. El árbol estaba limpio antes de editar. Los cambios actuales no están publicados ni preparados en el índice.
+Rama main; origin en AlexC-0/gestion-documental-versiones. HEAD y main remoto coincidían con esa base y el árbol estaba limpio al comenzar. Los cambios actuales siguen locales, sin staging, commit ni push.
 
-## Historia y conservación
+## Historia y criterio del cierre
 
-La preparación de colaboración anterior a 592991c ya se publicó. Su verificación se conserva íntegra en [history/verification-592991c.md](history/verification-592991c.md): 10564 bytes, SHA-256 7ec8c76b1a11a43a2a87b77ab8bb0a0a98c088269926d4497f5a760ccf81994f. Se comparó directamente con el archivo de ese commit. Las evidencias anteriores no se han regenerado.
+La preparación funcional anterior a d7e83de ya quedó publicada. Se conserva íntegra en [history/verification-d7e83de.md](history/verification-d7e83de.md), 14546 bytes, SHA-256 5a64f447d3d46836e3a373686fd55562c3c54629641403b3ca17116102bf1aee. El archivo se contrasta con el del commit; las evidencias anteriores no se regeneran.
 
-Instantánea previa nueva: .local/archive-review/before.json. Comprueba por registro documentos, revisiones con hash del bytea, recibos, eventos, concesiones y detalles de acceso de p13_dev y p13_test. El verificador también admite las tablas nuevas en futuras capturas. Comprobación posterior correcta: UUID, cabeceras previas, referencia vigente, revisiones, bytes, permisos, eventos, recibos y archivos históricos conservados. Las pruebas nuevas crean documentos distintos; no reescriben los anteriores para obtener aceptación.
+V1 se acepta como aplicación local reproducible. HTTPS operativo, Docker y despliegue expuesto pasan a evolución futura, sin alterar el guard de production ni los controles actuales de seguridad. La [matriz](ACCEPTANCE.md) y el [acta](CLOSURE.md) identifican el candidato comprobado; publicar el código no despliega un servicio.
 
-Los ocho fixtures conservan sus bytes y huellas, incluidos los cuatro originales históricos. patron.png histórico mantiene 581 bytes y SHA-256 37c35a204bc2a8bb79085821c9189075ce76dafcaa19ccff1510f392f082bc06. Los ejemplos actuales se distinguen en el manifiesto por ruta y criterio.
+Recibo inmutable público: docs/evidence/local-acceptance-2026-12-11.json, 30908 bytes, SHA-256 1d8efb004278a2366f847021fe15db0a1e9bdac8c4f8413d9ea7ab9ea6be243c. Inventario del candidato de ejecución: 74 archivos, SHA-256 73cb047d77d0df433f7d7537ca24ec7040261caa9e67a82652a882bb30ed0858, con criterio exacto y entradas completas en el recibo. Todos coinciden con la copia instalada. Las actualizaciones narrativas posteriores al ensayo se distinguen de los bytes de ejecución.
 
-## Entorno realmente utilizado
+## Entorno y herramientas reales
 
-Windows 10, release 10.0.19045, x64; PowerShell 5.1.19041.6456; Git 2.56.1.windows.2; Node.js v24.13.0; npm 11.6.2; PostgreSQL real 17.12.
+Windows 10 10.0.19045 x64; AMD Ryzen 3 5300U with Radeon Graphics, ocho procesadores lógicos, RAM total 7852007424 bytes y disponible al comenzar 1209475072. Node.js v24.13.0; npm 11.6.2; PowerShell 5.1; Git 2.56.1; PostgreSQL real 17.12. Chromium aislado 159.0.8154.6, headless y locale es-ES; no se utilizó el navegador personal.
 
-Chromium aislado 159.0.8154.6, headless, con contextos separados por cuenta y locale es-ES. Los informes detectan plataforma, release, arquitectura, Node y versión del navegador. Se cerraron contextos, navegador y procesos/conexiones API de prueba propios. No se utilizó el puente ni el navegador personal. No hubo SQLite ni sustitutos de persistencia en memoria.
+El paquete de servidor integrado solo ofrece initdb/pg_ctl/postgres. Se descargaron las herramientas portátiles pg_dump/pg_restore 17.12 a .local/tools. ZIP: 386263884 bytes; tools.json conserva fuente, tamaño y SHA-256 calculado de sus bytes, sin presentarlo como firma del distribuidor. No se instaló un servicio global. Procedencia y comandos: [OPERATIONS.md](OPERATIONS.md).
 
-## Comandos ejecutados
+## Comandos ejecutados y resultados
 
 | Comando | Resultado |
 | --- | --- |
-| git status --short; git branch --show-current; git remote -v; git rev-parse HEAD; git ls-remote origin refs/heads/main | Carpeta, main, origin y base publicada comprobados; árbol inicial limpio |
-| $env:CONSERVATION_DIR='.local/archive-review'; node --env-file=.env scripts/conservation.mjs capture | Instantánea nueva conservada |
-| npm.cmd run db:stop; npm.cmd ci; npm.cmd run db:start | Parada limpia del PostgreSQL propio, 147 paquetes, 0 vulnerabilidades reportadas por instalación y arranque conservando pgdata |
-| npm.cmd run db:test:prepare | Identidad, migración y seed aditivo correctos |
-| npm.cmd run db:migrate | Migración compatible en desarrollo |
-| npm.cmd run typecheck | API y React correctos |
-| npm.cmd run build | Compilación correcta |
-| node --env-file=.env --import tsx --test --test-concurrency=1 tests/archive.test.ts | 14/14 nuevas correctas tras corregir codificación |
-| npm.cmd run test:integration | 50/50 correctas: las 36 anteriores y 14 nuevas |
-| npm.cmd run test:ui | Cuatro recorridos completos correctos tras corregir el selector del recorrido previo |
-| node --env-file=.env --import tsx tests/archive-ui.ts | Recorrido nuevo correcto tras bloquear nuevas cargas durante una edición pendiente |
-| $env:CONSERVATION_DIR='.local/archive-review'; node --env-file=.env scripts/conservation.mjs verify | Registros y archivos anteriores conservados |
-| node scripts/file-evidence.mjs | Manifiesto nuevo de bytes exactos y SHA-256 |
-| git diff --check | Correcto |
+| git status --short; git branch --show-current; git remote -v; git rev-parse HEAD; git ls-remote origin refs/heads/main | Identidad, base publicada y árbol inicial limpio comprobados |
+| npm.cmd ci; npm.cmd run db:start | 147 paquetes, 0 vulnerabilidades reportadas por instalación; PostgreSQL propio arrancó conservando pgdata |
+| $env:CONSERVATION_DIR='.local/operations-review'; node --env-file=.env scripts/conservation.mjs capture | Instantánea nueva antes de modificar datos |
+| node scripts/postgres-tools.mjs | Descarga/extracción local y ambas versiones 17.12 comprobadas |
+| node --check scripts/operational-core.mjs; node --check scripts/operational-acceptance.mjs; node --check scripts/acceptance-ui.mjs | Sintaxis correcta |
+| npm.cmd run ops:diagnose | Servidor, puerto, base, roles, marcador e integridad comprobados |
+| npm.cmd run db:backup | Respaldo original completo en una ruta nueva |
+| npm.cmd run db:restore:check -- --backup .local/backups/backup-709a883a-3ac1-415a-9510-ca432ebcd46d | Recuperación original correcta tras los ensayos corregidos; clúster detenido |
+| npm.cmd run typecheck; npm.cmd run build | API y React correctos |
+| npm.cmd run test:operations | Instalación, recuperación, reinicio, HTTP, Chromium y medición correctos; success=true |
+| npm.cmd run db:test:prepare | Identidad aislada, migraciones y seed aditivo correctos |
+| npm.cmd run test:integration | 50/50 correctas, sin eliminar casos |
+| npm.cmd run test:ui | Cuatro recorridos anteriores completos correctos |
+| $env:CONSERVATION_DIR='.local/operations-review'; node --env-file=.env scripts/conservation.mjs verify | Registros y archivos anteriores conservados |
+| node scripts/file-evidence.mjs; git diff --check | Manifiesto nuevo de bytes/SHA-256 y formato correctos |
+| Control propio y npm.cmd run db:stop | Seis clústeres de validación y PostgreSQL documental original detenidos, datos conservados |
 
-Las 36 pruebas anteriores se mantienen. La prueba de permisos de cabecera ahora admite UPDATE de título y sigue denegando propietario, revisiones, eventos y recibos. La nueva cobertura comprueba límites y demás columnas protegidas. Los informes de regresión identifican la base actual. Los ECONNRESET de cargas abortadas son fallos controlados de los ensayos de límites.
+Informe operativo completo: .local/evidence/operations-57d064f8-0ddf-44a6-93f7-5c90c55d2089/acceptance.json. Las credenciales, configuraciones, respaldos, snapshots y logs con datos quedan ignorados. Los informes públicos omiten filas privadas y contraseñas.
 
-## Migración, instalación y SQL
+## Identidades y recursos conservados
 
-004_document_metadata.sql: 1844 bytes, SHA-256 13560d46e0107d4c0075f5550ccd57b6fad448aaf9aff3a579957baa4a2e0d91. Las migraciones anteriores permanecen intactas.
+Antes de operar se comprobaron host, puerto, base, propietario, rol y marcador. El control de los clústeres propios comprueba además directorio e identificador del sistema antes de detener. Misma identidad lógica de aplicación, servidores físicos distintos:
 
-Crea contador de versión separado, recibos de metadatos y anexos de auditoría inmutables. Ausencia de contador significa versión 0; no cambia las filas históricas de documentos. Ejecución solo recibe lectura/inserción de esas tablas, UPDATE del contador y UPDATE de title/description/tags; conserva el permiso previo de updated_at. No recibe modificación de propietario, fecha de alta, revisiones, eventos, recibos ni detalles históricos. Los recibos y anexos nuevos rechazan UPDATE/DELETE y carecen de UPDATE/DELETE/TRUNCATE para ejecución.
+| Recurso | Servidor/puerto | Base | Propietario y ejecución | Marcador | Estado final |
+| --- | --- | --- | --- | --- | --- |
+| Original | 127.0.0.1:55413 | p13_dev | p13_owner / p13_runtime | p13-documentos | Detenido; filas originales intactas |
+| Instalación limpia | 127.0.0.1:56447 | p13_dev | p13_owner / p13_runtime | p13-documentos | Detenido y conservado |
+| Recuperación representativa | 127.0.0.1:56674 | p13_dev | p13_owner / p13_runtime | p13-documentos | Detenido y conservado |
 
-Ensayos nuevos: p13_test_upgrade_0a5b1a92, preparada hasta colaboración con documento, revisión, recibo, concesión y auditoría; p13_test_install_3162da3b, instalación actual nueva. En ambas se verificaron nombre, propietario p13_owner, marcador p13-documentos y rol p13_runtime. Todas las filas anteriores coincidieron al migrar; se editó después con versión 1 y se descargaron los bytes originales.
+Instalación: .local/operations/installation-d5663ee7-5b5c-4b58-91d1-aadbfaefd4ca. Recuperación: .local/operations/recovery-cee7c45b-3dfa-462f-bb2f-69d8daac34ca. Identidades/directorios completos y resto de clústeres: recibo y .local/operations-review/processes.json. No confundir la p13_dev vacía de documentos del origen —tres usuarios y cuatro migraciones— con la copia representativa medida.
 
-La regresión también comprobó instalación y actualización en p13_test_upgrade_cbb1c392 y p13_test_install_9d6d4b98. Las bases auxiliares propias se conservan; no se borraron ni reutilizaron recursos ajenos. El índice ordinario de actividad se probó sobre estas bases locales. No se afirma migración sin bloqueo a escala productiva; es una migración de avance sin borrado automático de historia.
+La restauración del original dentro del ensayo también se conservó en recovery-9479199c-e9ec-4c26-baf7-7140a1fca704. Las bases auxiliares de la regresión se conservan dentro del PostgreSQL original, ahora detenido; no se borraron para repetir pruebas.
 
-Criterio de huellas: bytes locales exactos, sin normalización previa. Fuentes UTF-8 y LF; fixtures históricos sin recodificación. El manifiesto identifica ruta, cantidad de bytes, SHA-256 y criterio por archivo.
+## Instalación limpia
 
-## Metadatos, conflicto y autorización
+Se copiaron los archivos actuales enumerados por Git sin .git, node_modules, dist, .env, .local ni datos de desarrollo. sources.json registra ruta, tamaño y SHA-256 de cada archivo. Se prepararon un clúster nuevo, roles, puertos, origen, secreto CSRF y contraseñas nuevas en la configuración ignorada de source/.env.
 
-Propietario y editor confirmaron cambios. Lector recibió 403; editor reducido recibió 403 incluso al repetir una clave confirmada; cuenta revocada recibió 404, equivalente a inexistente. Sin sesión: 401. El permiso se consulta antes del recibo, después de esperar por la cabecera y antes de confirmar.
+En esa copia se ejecutaron npm ci, db:migrate, db:seed repetido, db:test:prepare, typecheck y build. El seed repetido no cambió las filas existentes. Los siete logs y el log adicional seed-additive.log quedaron bajo el clúster. La API compilada real arrancó con p13_runtime restringido; el entorno hijo limpió variables documentales heredadas.
 
-NFC, CRLF a LF, espacios exteriores, etiquetas minúsculas sin duplicados y límites explícitos comprobados. Se rechazaron título vacío/excesivo, controles, descripción excesiva, etiquetas inválidas/excesivas, base inválida y campos desconocidos sin filas parciales. Se compararon las revisiones y los recibos de archivo completos antes y después; se conservaron bytes, nombres y vigente. Una revisión nueva no invalidó la versión de metadatos ni fue revertida por la edición.
+Chromium aislado inició sesión, creó un documento, consultó detalle/historial/actividad y descargó el PNG de 540 bytes con igualdad binaria y SHA-256. Evidencia: installation.json y installation.png bajo la carpeta del informe operativo. Sin errores de ejecución de página. Este documento se mantuvo al crear el conjunto de medición.
 
-Dos ediciones distintas con base 0: una 200 y otra 409, un evento y un recibo. Una decisión explícita sobre la base consultada pudo confirmar. Dos peticiones simultáneas con misma clave/cuerpo devolvieron el mismo resultado con un solo evento y recibo.
+## Conjunto representativo y respaldo
 
-La API de prueba descartó la respuesta después del commit mediante un hook exclusivo del ensayo. La versión 1 quedó confirmada; después se creó la 2 y el replay de la primera devolvió 1 sin mover la 2 ni cambiar recuentos. Clave igual y datos distintos: 409. Un fallo controlado después de todas las escrituras revirtió cabecera, versión, evento y recibo; desactivar al actor antes del commit también revirtió, restaurando el estado en finally.
+Se generaron 240 documentos nuevos con tres revisiones cada uno, títulos/descripciones, etiquetas, versiones de metadatos y recibos. Nominales TXT de 1024, 32768 y 131072 bytes con contenido ASCII base64 pseudoaleatorio. Primera pareja: PNG y TXT actuales de fixtures. Cuatro cuentas ficticias, lector/editor, concesión y revocación; 200 permisos vigentes. La intención de metadatos 1 se conservó después de confirmar la 2, y la revisión 2 después de confirmar la 3.
 
-Se observó wait_event_type=Lock en pg_stat_activity. Revocación retenida, edición esperando y revocación confirmada primero: 404 sin edición parcial. Reducción a lector confirmada primero: 403 sin edición. El orden depende del bloqueo PostgreSQL, no de esperas simuladas ni mutex de proceso.
+Con el documento de interfaz: 241 documentos, 721 revisiones, 39534754 bytes de contenido. En el respaldo: 4 usuarios, 2 sesiones, 240 contadores de metadatos, 241 recibos/detalles de metadatos, 721 recibos originales de documento/revisión, 1165 eventos, 202 detalles de acceso, 200 concesiones y 4 migraciones.
 
-Informe: .local/evidence/archive-038d47a9-6e13-44d9-86e9-ef8dce335efc/archive.json.
+El respaldo usa pg_dump custom en la misma instantánea exportada que snapshot.json. Se comprueban salida cero, cabecera PGDMP y entradas de datos para todas las tablas. La salida parcial no se marca válida. Archivo representativo: .local/backups/backup-57d7731d-6e75-4eee-9482-e1e6857592ef/database.dump, 36976093 bytes, SHA-256 c73bfb277e92558d557c3dfc95045afe48718f5070ecddeccc12466ae960bbef.
 
-## Búsqueda y actividad
+El respaldo del original del ensayo completo fue backup-0c4d1580-fced-4238-813d-5e5cbf372fe1/database.dump, 35744 bytes y SHA-256 90f8f0358bd62f4c9d8adc5ba74309f0538d38658a6ea1b799dc1b545c4e681d. Otro respaldo preliminar y su recuperación también permanecen conservados. Sus hashes difieren porque los archivos custom contienen metadatos de cada ejecución; la igualdad lógica se verifica mediante la comparación de registros.
 
-Datos ficticios con un prefijo único: cinco documentos propios, uno compartido y uno privado ajeno. La cuenta vio seis, cinco con scope=owned y uno con scope=shared; la aparición del privado no cambió resultados ni visible_total. Tres coincidieron con todas las etiquetas. Se probaron signos literales %, _ y barra inversa, normalización, filtros AND, páginas sin solapamientos, página sin filas conservando total, sin coincidencias y parámetros inválidos. El título y la etiqueta reservados no se descubrieron.
+Se corrompió un byte en una copia separada y se preparó un intento parcial sin manifiesto: ambos rechazados antes de restaurar. El respaldo correcto mantuvo su huella y siguió válido. No se alteró el original para demostrar esos fallos.
 
-La actividad del propietario mostró eventos históricos de alta con datos de revisión, cambios de metadatos con anterior/nuevo y autor, y datos administrativos de acceso mediante anexos existentes. Recuento y páginas de dos eventos sin duplicados. Lector/editor: 403; revocado e inexistente: mismo 404; sin sesión: 401. Sin bytes, contraseñas, huellas idempotentes o sesiones en la respuesta. SQL negó modificación/borrado/truncado de las tablas inmutables.
+## Recuperación y nueva operación
 
-La autorización se aplica antes de contar y paginar. El cliente descarta resultados tardíos y distingue carga, archivo vacío, búsqueda sin coincidencias y error. La paginación offset tiene orden estable, pero altas entre peticiones pueden desplazar páginas.
+Se prepararon roles con contraseñas nuevas: p13_owner para bootstrap/migración y p13_runtime LOGIN sin SUPERUSER, CREATEDB, CREATEROLE, REPLICATION ni BYPASSRLS. pg_restore conservó propietarios y GRANT, sobre una base vacía, con exit-on-error y single-transaction. No se empleó --clean ni se sustituyó una base existente.
 
-## Interfaz final y descarga
+Todas las filas coincidieron con snapshot.json, incluidos usuarios y sus hashes, sesiones, UUID, relaciones, metadatos, permisos, auditoría, recibos y migraciones. Se recalculó SHA-256 del bytea de cada revisión y se validaron tamaño y hash persistidos. Catálogo, triggers, funciones, índices y privilegios de tablas/columnas se compararon completos. Única normalización admitida: PostgreSQL aplana la asociación AND del CHECK de tamaño conocido; las demás definiciones se comparan sin omitir diferencias. Las migraciones aplicadas permanecen intactas.
 
-Informe del recorrido nuevo en la batería completa: .local/evidence/archive-ui-11645ff4-6763-4c8b-b7b7-dc0e70032d4b/archive-ui.json.
-Documento: 0a7c41fd-8589-4264-b29b-a711241ad56a.
+Contra la copia se arrancó la API compilada real y se comprobaron inicio de sesión, permisos, búsqueda por texto/etiqueta, detalle, metadatos, historial idéntico para propietario/lector/editor, actividad exclusiva del propietario y 404 para el revocado, incluido listado sin resultados. Sin sesión: 401. Se descargaron dos revisiones distintas con igualdad binaria en HTTP y Chromium:
 
-El editor confirmó una edición cuya respuesta se perdió. El propietario mantuvo su borrador al actualizar el documento, recibió 409, consultó los valores actuales y preparó explícitamente su edición sobre ellos. Se confirmó la versión 2. El editor reintentó con la misma clave y cuerpo de la versión 1; recibió su resultado original, vio después la versión 2 y no duplicó eventos ni recibos.
+| Archivo/revisión | Bytes | SHA-256 |
+| --- | ---: | --- |
+| muestra-color.png, revisión 1 | 540 | 17644cd9ab1bba9ca8cac0886a7922360c15d12a58dcc0911fc9b225ce0fc09a |
+| guia-archivo.txt, revisión 2 | 106 | 943fe253548e4c864a0122ee73ac88727ac0bbb535656c014d1bc43a1166bb76 |
 
-Después se localizó el documento por título y dos etiquetas, con scope propio. Se consultó historial y se descargó la revisión inicial por UUID, conservando el nombre original y la vigente. El propietario consultó actividad con los dos cambios de metadatos, autor, antes/después, alta y descarga autorizada. El lector no mostró formulario de metadatos ni actividad administrativa.
+Repetir revisión 2 y metadatos 1 devolvió el resultado original sin cambiar la vigente ni los recuentos, aunque ya existían revisión 3 y metadatos 2. Una operación nueva legítima de carla.demo confirmó revisión 4 en la copia recuperada. La instalación origen mantuvo revisión 3, acreditando aislamiento.
 
-Original descargado: PNG, 540 bytes, SHA-256 17644cd9ab1bba9ca8cac0886a7922360c15d12a58dcc0911fc9b225ce0fc09a. Comparación directa byte a byte con tests/fixtures/muestra-color.png correcta. Artefacto: original-descargado.png; captura: consulta-y-actividad.png, en la misma ruta de evidencia.
+Evidencias visuales: recovery.json y recovery.png, en la carpeta operativa. Se paginó actividad hasta el alta original, sin asumir que todos los eventos cabían en la primera página. Lector sin formulario de edición ni actividad administrativa. Sin errores de ejecución de página; solo reintentos acotados de copia local EPERM/EBUSY de descargas en Windows, sin reenviar subidas o contraseñas.
 
-Una comprobación posterior del mismo recorrido verificó además que los controles de nueva carga quedan deshabilitados mientras la edición espera confirmación, evitando sustituir el documento y perder su intención. Informe final: .local/evidence/archive-ui-cd2fc40b-0f99-4a32-b279-159d4626a05c/archive-ui.json; documento 0fc11143-1c28-43dc-a466-94b505323e14. Mismos bytes, huella y navegador; recorrido completo correcto.
+## Reinicio y persistencia
 
-Se retuvo una respuesta antigua de búsqueda, se obtuvo la nueva y se liberó la antigua: los resultados nuevos permanecieron. Veintiún documentos verificaron la segunda página y el reinicio al cambiar criterios. Se limpiaron filtros, se distinguieron vacío y sin resultados y se indujo una respuesta de error sin presentarla como vacío. Sin errores de ejecución de página.
+Se detuvo la API antes de capturar el estado y reiniciar PostgreSQL. Tras arrancar el mismo directorio/puerto/identificador, coincidieron todas las filas y el catálogo, tanto en instalación como recuperación. En la copia recuperada se conservaron 722 revisiones y recibos de archivo, incluida la nueva revisión; accesos, eventos, metadatos y recibos también persistieron.
 
-Recorridos de regresión finales:
-- Alta: .local/evidence/ui-04a3a9dc-58ae-43d7-b7e8-005c5f91e07b/ui.json; título, marca GD, nombre accesible, descarga, autorización, móvil y replay de alta correctos.
-- Revisiones: .local/evidence/revisions-ui-27bb56b4-537a-440e-b21d-ab4e0655957a/revisions-ui.json; dos descargas exactas, replay de 2 tras 3 y conflicto explícito conservados.
-- Colaboración: .local/evidence/collaboration-ui-bfdebb41-f160-41a3-9958-ab95fc1c41b4/collaboration-ui.json; mismo historial, lector/editor, reducción y revocación correctos.
+La API volvió a arrancar y aceptó una sesión anterior al reinicio. Los replays antiguos siguieron sin cambiar resultado, vigente ni recuentos; las dos descargas siguieron siendo exactas. La instalación limpia repitió el recorrido HTTP después de reiniciar y conservó sus tres revisiones del documento representativo. El origen operativo original no recibió esos documentos ni cambios.
 
-Regresión PostgreSQL: .local/evidence/integration-6a76c24a-812f-46b6-a8c6-91f53cdba95e/integration.json, .local/evidence/revisions-747a66a4-6730-4eb3-8795-051471fd5ca6/revisions.json y .local/evidence/collaboration-5135b441-ff2c-4979-94eb-9a0d7a1fa1cd/collaboration.json.
+## Medición observada
 
-## Ensayos corregidos conservados
+Volumen en el momento del respaldo: base 51582643 bytes; almacenamiento de revisions y TOAST/índices 41730048 bytes; contenido 39534754 bytes. Se ejecutaron dos calentamientos y diez muestras secuenciales por ruta, contra la API real recuperada en loopback. El tiempo incluye cuerpo recibido y caché PostgreSQL calentada. Las demás baterías se ejecutaron después de esta medición.
 
-- .local/evidence/archive-4f5154d2-391f-4cc4-832f-2db5970add82/failure.json: 13/14; transferencia accidental ASCII de textos nuevos. Corregida a UTF-8 y revisada la interfaz antes de la validación final.
-- .local/evidence/archive-ui-ee200553-a34c-4101-80b7-7750a809aa24/failure.json y .local/evidence/archive-ui-2e902b42-f629-4dab-9d70-97c62fb1f899/failure.json: claves React compartidas por componentes hermanos duplicaban el formulario al actualizar. Claves distintas por componente; borrador y respuesta perdida verificados después.
-- .local/evidence/archive-ui-bdb0e7fd-4d1f-4618-865d-55944bbf5bc9/failure.json: selector sin nombre accesible exacto. Se añadió aria-label a Documentos.
-- .local/evidence/archive-corrections-225e3e2c-7d19-4562-9788-43ade9268c9d/corrections.json: literal SQL del ensayo visual corregida antes de iniciar navegador y selector del recorrido previo acotado a Nuevo documento al añadir búsqueda por descripción.
-- .local/evidence/archive-ui-93156c6c-f097-4d56-9489-993c4cf794fb/failure.json: aserción isDisabled aplicada al fieldset. Se sustituyó por aserciones sobre el campo Título y el botón de carga; ambas verificaron el bloqueo y el recorrido completo pasó.
-- Recorrido nuevo correcto anterior: .local/evidence/archive-ui-34b6570b-5fc3-465d-b0ad-171f9c9b01c0. La ejecución final completa permanece separada.
+| Recorrido | Mediana ms | p95 observado ms |
+| --- | ---: | ---: |
+| Listado (20) | 6.65 | 7.82 |
+| Búsqueda y etiqueta | 5.91 | 6.76 |
+| Historial de 3 revisiones | 3.79 | 4.69 |
+| Descarga 131072 bytes | 12.18 | 19.15 |
 
-No se eliminaron datos ni evidencias fallidas para obtener resultados correctos. Los reintentos de copia/lectura de descargas en Windows se limitan a EPERM/EBUSY de archivos locales; no repiten subidas ni credenciales.
+Con diez muestras, el p95 por rango más próximo coincide con el máximo. Se conservan las diez observaciones, mínimo y máximo en el recibo.
 
-## Revisión editorial y aceptación pendiente
+pg_dump: 10.020 s; fase de respaldo registrada, incluyendo captura/listado/huellas: 11.286 s. pg_restore: 3.482 s; fase de recuperación con creación del clúster y comparación: 17.147 s, tras validar inicialmente el respaldo. Son observaciones de este equipo y volumen, sin ensayo de saturación, concurrencia de carga ni compromiso RPO/RTO.
 
-Revisados archivos propios nuevos y existentes, nombres, textos, ejemplos y salidas. Se conserva Gestión documental como marca pública. Se mantienen referencias técnicas compatibles de esquema, bases, roles, marcador, cookie y cabeceras; no se usan como marca. Créditos, licencias y evidencias históricas permanecen intactos.
+## Regresión y conservación
 
-La organización y consulta local quedan comprobadas. La aceptación global de V1 sigue pendiente de restauración desde respaldo, capacidad medida, instalación productiva y arranque reproducibles, HTTPS/cookie Secure y aceptación del despliegue. Docker no se validó. No hay notificación push, retirada de copias descargadas ni persistencia de intenciones tras recarga o cambio de cuenta. No se afirma capacidad productiva ni migración sin bloqueo.
+50/50 pruebas de integración correctas, duración 39.319 s. Los casos se mantienen y sus informes identifican d7e83de. Los ECONNRESET de cargas deliberadamente abortadas pertenecen a los ensayos de límites, no a fallos de aceptación.
+
+- Alta/API: .local/evidence/integration-d9cbabe2-fc27-464a-a9e7-80230ba6a79f/integration.json.
+- Revisiones: .local/evidence/revisions-e183f85f-4b76-4bae-9a4e-1c752486e576/revisions.json.
+- Colaboración: .local/evidence/collaboration-ce98e15a-c2f1-41c6-8e10-f5e122fbbb85/collaboration.json.
+- Organización: .local/evidence/archive-c2587495-18c8-4f99-90af-4b0ccd0671f8/archive.json.
+- UI de alta: .local/evidence/ui-d7c8bfe0-454e-45fe-86fd-b6ded5d35af7/ui.json.
+- UI de revisiones: .local/evidence/revisions-ui-24ca1874-fe54-4646-8141-f5f9ecf9bee1/revisions-ui.json.
+- UI de colaboración: .local/evidence/collaboration-ui-609c0423-840f-4da7-9c34-4febe719f9c4/collaboration-ui.json.
+- UI de organización: .local/evidence/archive-ui-48314221-688e-410a-9562-7ee07e1b96bb/archive-ui.json.
+
+Conservación: .local/operations-review/before.json y comprobación posterior correcta. No cambiaron registros previos, migraciones, fixtures o históricos. El PNG histórico patron.png mantiene 581 bytes y SHA-256 37c35a204bc2a8bb79085821c9189075ce76dafcaa19ccff1510f392f082bc06; no se confunde con el ejemplo actual de 540 bytes.
+
+Criterio de huellas de fuentes: bytes locales exactos UTF-8/LF, sin normalización previa; fixtures históricos sin recodificación. El manifiesto de file-evidence utiliza una ruta nueva y registra tamaño/SHA-256 por archivo. El recibo nuevo de aceptación se conserva por bytes.
+
+## Ensayos corregidos y procesos
+
+- .local/operations-review/preparation.json: PostgreSQL original estaba detenido y tenía un PID antiguo. Se arrancó el recurso propio y se capturó antes de tocar datos. No hubo borrados.
+- recovery-b8bbc763-3a13-4b4e-a18f-864e79583351/failure.json: el control de arranque heredaba handles de Windows y quedaba esperando. Se terminó únicamente el proceso propio, se detuvo el clúster y se redirigió el control a archivos locales.
+- recovery-d62e254b-0094-4034-bd0d-8cd95eb55192/failure.json y restored-state.json: filas idénticas pero representación asociativa del CHECK diferente. Se limitó la normalización a esa definición conocida; no se omitió el catálogo completo.
+- recovery-d55add74-6653-49c4-b77a-e569c02f1c25/restoration.json: repetición corregida correcta y detenida. El ensayo completo posterior utilizó recursos nuevos y también pasó.
+
+Esas rutas recovery-* están bajo .local/operations. Se conservaron intentos fallidos y estados; no se editaron ni borraron para obtener aceptación. El control final registró seis clústeres detenidos. El PostgreSQL documental original, inicialmente detenido, también quedó detenido al finalizar, sin borrar datos. APIs y contextos Chromium propios cerrados. No se utilizó ni cerró ninguna pestaña personal.
+
+## Revisión editorial y límites
+
+Revisados archivos propios nuevos/existentes, nombres, ejemplos y salidas visibles. Marca pública Gestión documental; sin numeración de coordinación, relatos privados ni atribuciones de elaboración. Se preservan créditos, licencias, referencias técnicas compatibles y evidencias históricas. Esquema, bases, roles, marcador, cookie y cabeceras conservan sus identificadores técnicos; no se usan como marca pública.
+
+No quedan criterios de aceptación local de V1 pendientes. HTTPS externo, Docker, despliegue expuesto y garantías de capacidad/recuperación son evolución futura. El guard existente de production se probó y sigue rechazando HTTP/cookie no Secure. No se acredita antivirus, notificación push, retirada de copias descargadas ni persistencia de intenciones tras recarga. Ver requisitos y comandos reales en OPERATIONS.md.

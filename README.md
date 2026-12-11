@@ -13,8 +13,8 @@ El listado distingue documentos propios y compartidos y muestra el permiso efect
 ## Repositorio y ejecución local
 
 Repositorio: [AlexC-0/gestion-documental-versiones](https://github.com/AlexC-0/gestion-documental-versiones).
-Base publicada revisada: 592991c561f095290af63a247ade8cc71a9d86bb, rama main.
-La preparación anterior de colaboración quedó publicada en esa base. Los cambios actuales de organización y consulta son locales, sin publicar. Publicar código en GitHub no despliega la aplicación.
+Base publicada revisada: d7e83de5dcf0fb959d85682ee46c8def9036421d, rama main.
+La organización y consulta anteriores quedaron publicadas en esa base. Los cambios actuales de aceptación operativa son locales, sin publicar. Publicar código en GitHub no despliega la aplicación.
 
 ## Requisitos e instalación
 
@@ -68,13 +68,13 @@ git diff --check
 
 Se conservan las 36 pruebas anteriores y se añaden 14 de organización y consulta. Las pruebas usan PostgreSQL real, cuentas ficticias, bases auxiliares propias y Chromium aislado. No borran datos para repetir pruebas. Cada evidencia utiliza una ruta nueva.
 
-[Estado](docs/STATUS.md) · [Verificación actual](docs/VERIFICATION.md) · [Verificación publicada en 592991c](docs/history/verification-592991c.md) · [API](docs/API.md) · [Decisiones](docs/DECISIONS.md) · [Alcance](docs/PROJECT_BRIEF.md).
+[Estado](docs/STATUS.md) · [Verificación actual](docs/VERIFICATION.md) · [Verificación publicada en d7e83de](docs/history/verification-d7e83de.md) · [API](docs/API.md) · [Decisiones](docs/DECISIONS.md) · [Alcance](docs/PROJECT_BRIEF.md).
 
 ## Límites
 
 No hay notificación push: las vistas abiertas se actualizan con foco, actualización explícita o respuesta del servidor. La revocación no retira archivos ya descargados ni cancela una descarga autorizada previamente. El selector muestra cuentas activas habilitadas para autenticarse, sin exponer presencia, sesiones ni credenciales.
 
-Las comprobaciones de restauración, capacidad medida, instalación operativa y validación productiva siguen pendientes. El cierre global permanece abierto.
+Los criterios locales de V1 están comprobados y su acta de cierre técnico está preparada. El despliegue expuesto, HTTPS y Docker son evolución operativa futura; el modo production conserva su exigencia de HTTPS y cookie Secure.
 
 ## Organizar y consultar
 
@@ -83,3 +83,20 @@ Desde el detalle, propietario y editor pueden cambiar título, descripción y et
 La búsqueda usa texto literal sobre título o descripción, sin distinguir mayúsculas y conservando acentos. %, _ y barra inversa no son comodines. Todas las etiquetas elegidas, el texto y el filtro propios/compartidos se combinan con AND. Cambiar criterios vuelve a la primera página; Limpiar filtros los elimina. Los resultados y recuentos se calculan solo sobre documentos accesibles. Una respuesta antigua que llegue tarde no reemplaza los resultados actuales.
 
 Actividad del documento muestra al propietario fecha, actor, acción y los detalles pertinentes de revisiones, metadatos y accesos, con paginación. Lectores y editores mantienen su historial de revisiones; la actividad administrativa completa no se comparte. Descarga autorizada acredita permiso de descarga, no recepción completa.
+
+## Operación local de V1
+
+Instalación limpia con configuración nueva, reinicio de PostgreSQL/API y recuperación desde respaldo comprobados. El conjunto medido contiene 241 documentos, 721 revisiones y 200 accesos vigentes; las descargas, permisos, eventos y recibos se conservaron. Se añadió después una revisión legítima en la copia recuperada sin modificar el origen. Todas las copias y evidencias se conservan; los procesos propios quedaron detenidos.
+
+~~~powershell
+npm.cmd run db:tools
+npm.cmd run ops:diagnose
+npm.cmd run db:backup
+npm.cmd run db:restore:check -- --backup .local/backups/backup-UUID
+# Reproduce instalación, recuperación, reinicio y medición en recursos nuevos:
+npm.cmd run test:operations
+~~~
+
+Ejecutar el diagnóstico/respaldo con el PostgreSQL propio activo. La restauración crea otro clúster y no sustituye el original. Imprime puerto, configuración y ruta conservada; comprobar esos datos antes de arrancarlo mediante ops:cluster. Respaldos, snapshots y contraseñas permanecen en .local ignorado. La verificación de archivo comprueba tamaño/SHA-256; la recuperación compara filas, UUID, relaciones, privilegios y hashes recalculados de todas las revisiones antes de probar la API real y Chromium aislado.
+
+[Operación y comandos completos](docs/OPERATIONS.md) · [Matriz de aceptación](docs/ACCEPTANCE.md) · [Cierre técnico local](docs/CLOSURE.md). Los tiempos observados describen este equipo y volumen, sin prometer capacidad productiva. Para volver al uso habitual después de las comprobaciones: npm.cmd run db:start y npm.cmd start.

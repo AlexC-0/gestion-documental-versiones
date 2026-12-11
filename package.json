@@ -23,7 +23,14 @@
     "test:ui": "node --env-file=.env --import tsx tests/ui.ts && node --env-file=.env --import tsx tests/revisions-ui.ts && node --env-file=.env --import tsx tests/collaboration-ui.ts && node --env-file=.env --import tsx tests/archive-ui.ts",
     "db:start": "node scripts/portable-db.mjs start",
     "db:status": "node scripts/portable-db.mjs status",
-    "db:stop": "node scripts/portable-db.mjs stop"
+    "db:stop": "node scripts/portable-db.mjs stop",
+    "db:tools": "node scripts/postgres-tools.mjs",
+    "db:backup": "node scripts/backup.mjs create",
+    "db:restore:check": "node scripts/backup.mjs restore",
+    "ops:cluster": "node scripts/cluster.mjs",
+    "ops:diagnose": "node scripts/diagnose.mjs",
+    "ops:install": "node scripts/install-check.mjs",
+    "test:operations": "node scripts/operational-acceptance.mjs"
   },
   "dependencies": {
     "@fastify/cookie": "11.1.5",

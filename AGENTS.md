@@ -15,7 +15,7 @@
 - Recibir y validar bytes con límites antes de abrir la transacción. No recodificar contenido.
 - Navegador personal: verificar primero la ventana autorizada de Gestión documental. En pruebas aisladas, registrar sistema y navegador reales y cerrar solo procesos y conexiones propios.
 - Registrar comprobaciones ejecutadas y pendientes por separado, con comandos y resultados; conservar ensayos fallidos corregidos.
-- Usar Gestión documental como nombre público y nombres del dominio para describir funcionalidades y cambios. Revisiones, historial, colaboración, metadatos, búsqueda y actividad implementados; aceptación operativa global pendiente.
+- Usar Gestión documental como nombre público y nombres del dominio para describir funcionalidades y cambios. Revisiones, historial, colaboración, metadatos, búsqueda y actividad implementados; aceptación local V1 comprobada; conservar el recibo y el acta de cierre técnico.
 - Documenta objetivos, configuración, funcionalidades, decisiones, comprobaciones y limitaciones con redacción técnica directa. Excluye relatos de conversaciones, asignaciones personales, firmas automáticas y detalles internos de elaboración.
 - Para añadir revisiones: autorizar, bloquear clave por actor/operación, bloquear la cabecera del documento, releer sesión y resolver recibo antes de validar la base vigente. No reabrir ni modificar revisiones anteriores.
 - Confirmar revisión, referencia vigente, evento y recibo en una sola transacción. Ante base obsoleta: 409 y decisión explícita después de consultar la vigente.
@@ -29,3 +29,10 @@
 - Metadatos con versión independiente: autorizar, bloquear clave y cabecera, resolver recibo antes de comparar la base y confirmar campos, evento, detalle y recibo en una transacción. Conservar borrador/clave ante respuesta perdida; rebase solo tras consulta explícita.
 - Búsqueda: autorización SQL antes de recuentos y paginación; signos literales, etiquetas AND y orden estable. Descartar respuestas tardías de filtros o cuentas anteriores.
 - Actividad completa solo del propietario; lectores/editores mantienen historial. No exponer claves, huellas idempotentes, sesiones ni bytes. Conservar eventos y anexos inmutables.
+
+- V1 tiene alcance local reproducible. Conservar docs/evidence/local-acceptance-2026-12-11.json por bytes; no regenerar el recibo para cambios documentales posteriores. El acta identifica el candidato comprobado y distingue publicación manual de ejecución local.
+- Respaldo custom con instantánea exportada; validar identidades, salida, archivo, tamaño y SHA-256 antes de marcar completo. Respaldos, snapshots con usuarios/sesiones y credenciales solo en .local ignorado, sin volcarlos en documentación pública.
+- Restaurar solo en un clúster propio nuevo. Verificar servidor, puerto, base, propietario, rol, marcador, directorio e identificador antes de operar o detener. Sin --clean, borrados, servicios globales ni cambios de recursos ajenos.
+- Instalación de fuentes actuales sin .env, .local, datos, dist, node_modules o Git; configuración y secretos nuevos. Limpiar variables documentales heredadas en procesos hijos y comparar los bytes copiados.
+- Conservar intentos corregidos y mediciones como observaciones del volumen/equipo real; no prometer capacidad productiva. Detener solo APIs, clústeres y navegadores propios al terminar.
+- HTTPS/cookie Secure siguen exigidos por production. Despliegue externo y Docker son evolución futura, sin ampliar el alcance local cerrado ni repetir baterías correctas por cambios solo narrativos.

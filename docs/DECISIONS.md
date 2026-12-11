@@ -87,3 +87,19 @@ Los contadores visibles no incluyen documentos inaccesibles. El cliente diferenc
 La actividad completa solo pertenece al propietario porque revela destinatarios de accesos. Reutiliza eventos históricos y anexos existentes; muestra fecha, actor, acción y los detalles pertinentes sin claves, sesiones ni bytes. Lectores y editores conservan únicamente su historial de revisiones. Un índice documental por fecha/identificador soporta la consulta paginada; su creación ordinaria se ha probado sobre estas bases locales, sin afirmar migración sin bloqueo a escala productiva.
 
 Esta migración es de avance. Una reversión que conserve actividad requiere otra migración y un procedimiento revisado; no se borran las tablas ni se elimina historia mediante un descenso automático.
+
+## Aceptación operativa local y respaldo
+
+V1 se acepta como aplicación local reproducible. No se convierte una demostración en producción ni se relajan controles: loopback, rol de ejecución restringido, origen exacto, CSRF, autorización e inmutabilidad siguen vigentes. HTTPS y cookie Secure continúan siendo obligatorios si se selecciona production. Docker y despliegue expuesto se documentan como evolución futura.
+
+El respaldo usa pg_dump custom con una instantánea exportada de una transacción REPEATABLE READ READ ONLY. La comparación de datos usa esa misma instantánea para evitar diferencias por concurrencia. No se copia pgdata en caliente. La salida cero, cabecera, listado de tablas, tamaños y SHA-256 preceden al manifiesto completo. Los intentos incompletos quedan diferenciados. Los binarios de cliente se descargan localmente del distribuidor enlazado desde PostgreSQL; no se instala un servicio global.
+
+La restauración se hace en un clúster nuevo, con puerto, directorio e identificador propios, manteniendo nombres lógicos compatibles. Se preparan p13_owner y p13_runtime con contraseñas nuevas; el segundo no tiene capacidades administrativas. pg_restore aplica propietarios y privilegios sin --clean, sobre una base vacía y en una sola transacción. Los usuarios de la aplicación y sus hashes, permisos, sesiones, revisiones, eventos, anexos, recibos y migraciones se recuperan como datos.
+
+Todas las filas se comparan, sustituyendo únicamente bytea por su SHA-256 recalculado y manteniendo tamaño/hash persistidos. Catálogo y privilegios se comparan completos; solo se reconoce la asociación AND concreta del CHECK de tamaño que PostgreSQL normaliza al restaurar. No se ignoran otras diferencias ni se reescriben migraciones. Las descargas de PNG/TXT se contrastan también byte a byte.
+
+La instalación limpia copia los bytes actuales sin dependencias, compilados, Git, configuración ni datos locales. Cada copia recibe origen, puertos y secretos nuevos. El entorno hijo elimina variables documentales heredadas para impedir que Node priorice una conexión anterior sobre .env. Se arranca la API compilada real, sin sustituir sus contratos por un doble de pruebas.
+
+PostgreSQL y API se detienen y reinician en las copias. Se compara el estado completo anterior/posterior y se verifica una sesión persistida y replays antiguos sin mover la vigente. La operación nueva de recuperación se limita a esa copia; la instalación de origen mantiene su estado. Los controles de proceso verifican directorio/puerto/identificador antes de detener y usan salida a archivo para evitar handles heredados de Windows. No se cierran navegadores personales ni procesos ajenos.
+
+Las medidas corresponden a 241 documentos y 721 revisiones en el equipo registrado, con diez muestras HTTP locales secuenciales por ruta tras dos calentamientos. El tiempo incluye el cuerpo recibido; el percentil 95 observado con diez muestras coincide con el máximo. Se separa pg_restore de la creación/comprobación del clúster. No se deriva una garantía de capacidad, concurrencia de carga, RPO o RTO de estas observaciones.

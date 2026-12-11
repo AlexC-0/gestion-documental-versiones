@@ -1,0 +1,934 @@
+{
+  "date": "2026-12-11",
+  "scope": "Aceptación local reproducible de Gestión documental V1",
+  "publishedBase": "d7e83de5dcf0fb959d85682ee46c8def9036421d",
+  "runtimeCandidate": {
+    "criterion": "SHA-256 de JSON.stringify de las entradas originales de sources.json, excluyendo docs/, README.md y AGENTS.md; cada entrada incluye ruta, tamaño y SHA-256 de bytes locales exactos",
+    "sha256": "73cb047d77d0df433f7d7537ca24ec7040261caa9e67a82652a882bb30ed0858",
+    "allRuntimeFilesMatchInstalled": true,
+    "files": [
+      {
+        "path": ".env.example",
+        "bytes": 558,
+        "sha256": "f34b6203f9ae5af66dc9c9a5867d8f0561840058ae91dfba95b54c083f2f46f3"
+      },
+      {
+        "path": ".gitattributes",
+        "bytes": 81,
+        "sha256": "dcf06b8633040794653b0ea90b510095e1ca1790d8cf902c169ca4aa977ffd78"
+      },
+      {
+        "path": ".gitignore",
+        "bytes": 93,
+        "sha256": "c823334766e1d3463483236de013a2dbc6a83c1b293a86b0102ea4df798fc820"
+      },
+      {
+        "path": "apps/api/package.json",
+        "bytes": 192,
+        "sha256": "125f69ed59c8eeb9d720e58abcd699e3488531971e70a55cbbef7a9431638fc7"
+      },
+      {
+        "path": "apps/api/src/access.ts",
+        "bytes": 3138,
+        "sha256": "d2ce75372fa95a23143d9f58c1004c9fad7b91bae1651b1f54e081027286c383"
+      },
+      {
+        "path": "apps/api/src/activity.ts",
+        "bytes": 1972,
+        "sha256": "6d440d56f30868c38da71a05d2397ebf39f0b719457e47099981bedad4faa493"
+      },
+      {
+        "path": "apps/api/src/app.ts",
+        "bytes": 15523,
+        "sha256": "4100cf10ae5d16d42e6df4d9d7497f115455afda3878bd5cf1d5b4cfb3886f6f"
+      },
+      {
+        "path": "apps/api/src/authorization.ts",
+        "bytes": 2571,
+        "sha256": "d07fdc652e85a348501a05dcb618739f78ee33b5d9d558acfcbfc2d315432ad2"
+      },
+      {
+        "path": "apps/api/src/config.ts",
+        "bytes": 682,
+        "sha256": "46fa96ce606444f23c775eafb42c76ccaec96cc9ca95a9589fdb685de2aa69a9"
+      },
+      {
+        "path": "apps/api/src/documents.ts",
+        "bytes": 4090,
+        "sha256": "d9ec170e83bfbdbc83444355b8623a767a1ce472b794e7bc5a8f6373195d2b9d"
+      },
+      {
+        "path": "apps/api/src/errors.ts",
+        "bytes": 115,
+        "sha256": "be4de51b6159a26a2e73a20e6f2691a21abba369f81ed9eaafb62234bef4b323"
+      },
+      {
+        "path": "apps/api/src/metadata.ts",
+        "bytes": 4134,
+        "sha256": "7ef9dccf13bf4d4e0b5303e746b6a77280acc25d3af48fefe166779972507ca6"
+      },
+      {
+        "path": "apps/api/src/revisions.ts",
+        "bytes": 4107,
+        "sha256": "7267673b29e988d2a8b5f66c7d0721e280b193ed7e3329953b517903f1aa3041"
+      },
+      {
+        "path": "apps/api/src/security.ts",
+        "bytes": 924,
+        "sha256": "266d3da8b942493ca7d5067ebc6c349fa31ab93e36cd514172214ecd2b0f61b7"
+      },
+      {
+        "path": "apps/api/src/server.ts",
+        "bytes": 376,
+        "sha256": "dff30b53bd90cdca7352911a357dcf0ca9654b14df2527b2099dab5820723c2a"
+      },
+      {
+        "path": "apps/api/src/uploads.ts",
+        "bytes": 6013,
+        "sha256": "5ff2bbd975faf47974efdc9894af9d531d7e4176a3434721f48e3340b8e838a5"
+      },
+      {
+        "path": "apps/api/tsconfig.json",
+        "bytes": 311,
+        "sha256": "b577d1b4b215ddc0ad936d865e90ee1be232b6a88a464f71212a4e24278827d5"
+      },
+      {
+        "path": "apps/web/index.html",
+        "bytes": 310,
+        "sha256": "d2e574aa3e76a37235a85f6af2b3fe93f4b7997fbd4590f1085e3fbb873b38b3"
+      },
+      {
+        "path": "apps/web/package.json",
+        "bytes": 242,
+        "sha256": "91a3c6130bfcb2946fa31622ea66af306c8de602017335a4d5b6b1d11998299e"
+      },
+      {
+        "path": "apps/web/src/AccessManager.tsx",
+        "bytes": 4603,
+        "sha256": "8ea4198777cf3ad9c8dcbc78f14bc2c91bdc025db409445d43e8338212cdcefd"
+      },
+      {
+        "path": "apps/web/src/api.ts",
+        "bytes": 1256,
+        "sha256": "a8e8735f4e775a227493d21c56385c9275d77f72f3feaf412255465c050fb9df"
+      },
+      {
+        "path": "apps/web/src/DocumentActivity.tsx",
+        "bytes": 3758,
+        "sha256": "54095e1679b65f13dcc1e4fba0618ccaca7403c9ef8605ffc551f8921c640c22"
+      },
+      {
+        "path": "apps/web/src/main.tsx",
+        "bytes": 14786,
+        "sha256": "47d9b67dc9fe1eb0929c8d7727f48e8d0dd859a1f68c9d9c11368974c5b7ddcc"
+      },
+      {
+        "path": "apps/web/src/MetadataEditor.tsx",
+        "bytes": 4993,
+        "sha256": "10d633e537fa97971cd45c87c53836bef49be774316226d5a573176b0cfc1249"
+      },
+      {
+        "path": "apps/web/src/RevisionHistory.tsx",
+        "bytes": 7458,
+        "sha256": "2b53a3b82b1251b93054df675c8ca7bb137d5d8e72bb0a4691c1d36d3108abd1"
+      },
+      {
+        "path": "apps/web/src/style.css",
+        "bytes": 8474,
+        "sha256": "05d9e3740f05df30f225006471033fb3ec505d0d9035a09f19558f3e3507c29e"
+      },
+      {
+        "path": "apps/web/src/vite-env.d.ts",
+        "bytes": 38,
+        "sha256": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5"
+      },
+      {
+        "path": "apps/web/tsconfig.json",
+        "bytes": 365,
+        "sha256": "e596c3461b84ed345444453c8f3c4e1774d960422509a838aded68fc000aae1c"
+      },
+      {
+        "path": "apps/web/vite.config.ts",
+        "bytes": 188,
+        "sha256": "69994b918cd7fb973fe5ed806447551eec364193e2f467403cecdae287f65730"
+      },
+      {
+        "path": "compose.yaml",
+        "bytes": 572,
+        "sha256": "b8608e8761ab78ca1146084817ea25b7a978fd4f63e07de5659d83ab00e390b8"
+      },
+      {
+        "path": "db/migrations/001_initial.sql",
+        "bytes": 3754,
+        "sha256": "7810dd0001f8e49ff3499205c571c34dedfbd864155b6cca4b9a47ddf817bfbd"
+      },
+      {
+        "path": "db/migrations/002_revision_history.sql",
+        "bytes": 549,
+        "sha256": "56e73fe23a717bbf9213d6815f1dc6d89ca466fbb1a50c0f81a3fc15c36a5e06"
+      },
+      {
+        "path": "db/migrations/003_document_access.sql",
+        "bytes": 2160,
+        "sha256": "2af223ae6e7263d9cb39895dd8a25dafce367688b6e7cb33a5a4005e63a3182b"
+      },
+      {
+        "path": "db/migrations/004_document_metadata.sql",
+        "bytes": 1844,
+        "sha256": "13560d46e0107d4c0075f5550ccd57b6fad448aaf9aff3a579957baa4a2e0d91"
+      },
+      {
+        "path": "package-lock.json",
+        "bytes": 126361,
+        "sha256": "eb9b753afb7180e6194402b46765704c192a7d3628e0b14f3ef9714606f8b2f1"
+      },
+      {
+        "path": "package.json",
+        "bytes": 2424,
+        "sha256": "ccacb41be7bb9b5b166274fe0293eaf105f642645bdeb60b26108ddd1325655d"
+      },
+      {
+        "path": "scripts/acceptance-ui.mjs",
+        "bytes": 5601,
+        "sha256": "c996f477eaa1ea1dfe12592754a9668f62efb6cbe03aa4f3d2ef3a88a402015c"
+      },
+      {
+        "path": "scripts/backup.mjs",
+        "bytes": 964,
+        "sha256": "94b78a922e19d744a1a08574f91b98fd4f71f921a4a7d217142cbd0635f094a3"
+      },
+      {
+        "path": "scripts/cluster.mjs",
+        "bytes": 585,
+        "sha256": "4bfcae7f67a384319e4d357c30004c12c5e7508318f9308543fd102455e0f18a"
+      },
+      {
+        "path": "scripts/conservation.mjs",
+        "bytes": 3119,
+        "sha256": "9b9e710c82d7cd1a8a961de5c203326be6cd63453559bce292f2a62a6622d367"
+      },
+      {
+        "path": "scripts/database-ops.mjs",
+        "bytes": 2016,
+        "sha256": "ab884da2a360234d5d236ce07319412a919c990cc04bb4d8b0473facbdf62a95"
+      },
+      {
+        "path": "scripts/database.mjs",
+        "bytes": 947,
+        "sha256": "72d4347a782aa7a2925f2cbe980f6f768638b6a71ef4696d83a82b29df88c978"
+      },
+      {
+        "path": "scripts/demo-accounts.mjs",
+        "bytes": 593,
+        "sha256": "06813b5cdae6b4b0bb66fbc29679f3165819d3ef49b75ca764c30adaff88efff"
+      },
+      {
+        "path": "scripts/dev.mjs",
+        "bytes": 545,
+        "sha256": "35bb4e295811e2043d0a27009de06619cec22402ae4305176bec18d7dff7422d"
+      },
+      {
+        "path": "scripts/diagnose.mjs",
+        "bytes": 285,
+        "sha256": "557284b47c3ead51d8609546cb9bcdae7ce7fde3b9292726ca3d2e304d22d58b"
+      },
+      {
+        "path": "scripts/environment.mjs",
+        "bytes": 163,
+        "sha256": "5884f26739f52b506c94bd896ec741a62438068a1d846a466464dc0dfeb9e6be"
+      },
+      {
+        "path": "scripts/extract-postgres-tools.ps1",
+        "bytes": 1381,
+        "sha256": "c3132a369b7b0670fd5802f0f59cc73d6e8c347ccfbe0e66768c5fca2e43032b"
+      },
+      {
+        "path": "scripts/file-evidence.mjs",
+        "bytes": 1415,
+        "sha256": "b71ccfc7c014b95e569dadd0bb4066cde9ee65ff9674ff01c1c4a2b7d54bb0b8"
+      },
+      {
+        "path": "scripts/fixtures.mjs",
+        "bytes": 3789,
+        "sha256": "046acd5ad7b4cbadeecce5b0d0ed93c9bd222d3a1c671cb4f21aa511dc23e558"
+      },
+      {
+        "path": "scripts/install-check.mjs",
+        "bytes": 297,
+        "sha256": "a846703c099ee29c5a26c7c236ffed4abce5ad5a49ff9db0d59638e5081f21ae"
+      },
+      {
+        "path": "scripts/local-setup.mjs",
+        "bytes": 3009,
+        "sha256": "ff56db96844674abedadc3a59af84fcca8f0bc3721af07440a3ac72ea3864363"
+      },
+      {
+        "path": "scripts/operational-acceptance.mjs",
+        "bytes": 18435,
+        "sha256": "f8d0cf55a6e2fb29842d97045276cad7245d59e89e1698b01ffa57b177614c2d"
+      },
+      {
+        "path": "scripts/operational-core.mjs",
+        "bytes": 20831,
+        "sha256": "9c0137eb638cf153d06f539ee45525d8a945b0146797973bb2629b237bcff9e3"
+      },
+      {
+        "path": "scripts/portable-db.mjs",
+        "bytes": 1459,
+        "sha256": "57d5c39ee8dd4ae2bca63daae7a9f97a1e5edbe7cab72e7d696772b3d318c760"
+      },
+      {
+        "path": "scripts/postgres-tools.mjs",
+        "bytes": 2258,
+        "sha256": "82f4f1da5f91596c08792037c543c45081ac2c7c7ce4154b68dc1077b45e0f90"
+      },
+      {
+        "path": "tests/archive-ui.ts",
+        "bytes": 15100,
+        "sha256": "56a2005a86bd276ececf89671356a5e4cdf89a23db8b9a3b5cc18795b3a8e568"
+      },
+      {
+        "path": "tests/archive.test.ts",
+        "bytes": 18956,
+        "sha256": "6b55ad0cf1e9ce1b4012d80c8eef28c44b0200c9116d0725a77ea95134b14026"
+      },
+      {
+        "path": "tests/collaboration-ui.ts",
+        "bytes": 11295,
+        "sha256": "77b4daf08f98c37f812d799b4013fdb5ed2066adf50fb6994cc2e2e5ee99ed89"
+      },
+      {
+        "path": "tests/collaboration.test.ts",
+        "bytes": 18632,
+        "sha256": "1b3fbbdea301aab1aca6e2790ccce4165cbbbdcde7cb87f8813514532dc700af"
+      },
+      {
+        "path": "tests/download-artifact.ts",
+        "bytes": 523,
+        "sha256": "581a39941aa042f465f369ab063bb0e0f8573d0011c49d39eb489bae88464965"
+      },
+      {
+        "path": "tests/fixtures/ejemplo.pdf",
+        "bytes": 804,
+        "sha256": "1c5f21b3b7e3443cba25df769309abcc3b5b048443e47943b6df102099188cb7"
+      },
+      {
+        "path": "tests/fixtures/ejemplo.txt",
+        "bytes": 89,
+        "sha256": "64c6eddbe485f10be75afdf9e561da625917021efbd37a3ec19fab7cb3382d71"
+      },
+      {
+        "path": "tests/fixtures/guia-archivo.pdf",
+        "bytes": 1283,
+        "sha256": "7f42705d1eeaf68c03732002eb481f79bdaa652933225eb4214714548699d823"
+      },
+      {
+        "path": "tests/fixtures/guia-archivo.txt",
+        "bytes": 106,
+        "sha256": "943fe253548e4c864a0122ee73ac88727ac0bbb535656c014d1bc43a1166bb76"
+      },
+      {
+        "path": "tests/fixtures/muestra-color.jpg",
+        "bytes": 529,
+        "sha256": "9548f432990a972949a324bbf53ae5cbcb406d7aeb1f2c415b58bd63ed232ee5"
+      },
+      {
+        "path": "tests/fixtures/muestra-color.png",
+        "bytes": 540,
+        "sha256": "17644cd9ab1bba9ca8cac0886a7922360c15d12a58dcc0911fc9b225ce0fc09a"
+      },
+      {
+        "path": "tests/fixtures/patron.jpg",
+        "bytes": 443,
+        "sha256": "e28030e1ef2cb47c1a30f97e66def2498c7d39235d23181be9f7d363eef471c5"
+      },
+      {
+        "path": "tests/fixtures/patron.png",
+        "bytes": 581,
+        "sha256": "37c35a204bc2a8bb79085821c9189075ce76dafcaa19ccff1510f392f082bc06"
+      },
+      {
+        "path": "tests/helpers.ts",
+        "bytes": 1664,
+        "sha256": "e73183459a04b62155c3d6ee404b47353051fb4099a3b1b96b4518b21a854362"
+      },
+      {
+        "path": "tests/integration.test.ts",
+        "bytes": 17093,
+        "sha256": "7bc48bb013c953a4aa42f8247e1b66bcfad8cacbcd761662d10c083c36937aff"
+      },
+      {
+        "path": "tests/migrations.test.ts",
+        "bytes": 4962,
+        "sha256": "f446134ced0a871f68d77f6d337b5944f2a39cd160e33653aed4654737371175"
+      },
+      {
+        "path": "tests/revisions-ui.ts",
+        "bytes": 12339,
+        "sha256": "f11cc12582de9aace25bdaffd9abe1bccb34f39594891fa222ef7a653660fc59"
+      },
+      {
+        "path": "tests/revisions.test.ts",
+        "bytes": 12546,
+        "sha256": "263a09a38686dfc7af08813e57f3db7a7058c91bf35fa07a991c4555b24f6087"
+      },
+      {
+        "path": "tests/ui.ts",
+        "bytes": 8971,
+        "sha256": "00478e5bfd4d91f61f25b563a0214f0a05ccfb8642b444d27a3d41437b104410"
+      }
+    ]
+  },
+  "environment": {
+    "platform": "win32",
+    "release": "10.0.19045",
+    "arch": "x64",
+    "node": "v24.13.0",
+    "cpu": "AMD Ryzen 3 5300U with Radeon Graphics         ",
+    "logicalProcessors": 8,
+    "totalMemory": 7852007424,
+    "availableMemory": 1209475072
+  },
+  "postgres": "17.12",
+  "tools": "pg_dump y pg_restore 17.12",
+  "originalBackup": {
+    "directory": "C:\\Users\\kaosk\\source\\repos\\gestion-documental-versiones\\.local\\backups\\backup-0c4d1580-fced-4238-813d-5e5cbf372fe1",
+    "dump": {
+      "name": "database.dump",
+      "bytes": 35744,
+      "sha256": "90f8f0358bd62f4c9d8adc5ba74309f0538d38658a6ea1b799dc1b545c4e681d"
+    },
+    "identity": {
+      "server": "127.0.0.1",
+      "port": 55413,
+      "database": "p13_dev",
+      "role": "p13_owner",
+      "owner": "p13_owner",
+      "marker": "p13-documentos",
+      "data_directory": "C:/Users/kaosk/source/repos/gestion-documental-versiones/.local/pgdata",
+      "version": "17.12",
+      "runtime": "p13_runtime"
+    }
+  },
+  "originalRecovery": {
+    "backup": "C:\\Users\\kaosk\\source\\repos\\gestion-documental-versiones\\.local\\backups\\backup-0c4d1580-fced-4238-813d-5e5cbf372fe1",
+    "cluster": "C:\\Users\\kaosk\\source\\repos\\gestion-documental-versiones\\.local\\operations\\recovery-9479199c-e9ec-4c26-baf7-7140a1fca704",
+    "target": {
+      "server": "127.0.0.1",
+      "port": 56413,
+      "database": "p13_dev",
+      "role": "p13_owner",
+      "owner": "p13_owner",
+      "marker": "p13-documentos",
+      "data_directory": "C:/Users/kaosk/source/repos/gestion-documental-versiones/.local/operations/recovery-9479199c-e9ec-4c26-baf7-7140a1fca704/pgdata",
+      "version": "17.12",
+      "runtime": "p13_runtime"
+    },
+    "comparison": {
+      "exactRows": true,
+      "catalogEquivalent": true,
+      "checkNormalization": "Solo asociación AND conocida de revisions_check; las demás definiciones y privilegios se comparan completos",
+      "counts": {
+        "p13.access_audit_details": 0,
+        "p13.audit_events": 0,
+        "p13.document_access": 0,
+        "p13.document_metadata_versions": 0,
+        "p13.documents": 0,
+        "p13.idempotency": 0,
+        "p13.metadata_audit_details": 0,
+        "p13.metadata_receipts": 0,
+        "p13.project_identity": 1,
+        "p13.revisions": 0,
+        "p13.sessions": 0,
+        "p13.users": 3,
+        "public.p13_migrations": 4
+      },
+      "revisionContentHashes": true
+    },
+    "restoreMs": 599.9336999999996,
+    "totalMs": 10696.991300000002
+  },
+  "installation": {
+    "cluster": "C:\\Users\\kaosk\\source\\repos\\gestion-documental-versiones\\.local\\operations\\installation-d5663ee7-5b5c-4b58-91d1-aadbfaefd4ca",
+    "source": "C:\\Users\\kaosk\\source\\repos\\gestion-documental-versiones\\.local\\operations\\installation-d5663ee7-5b5c-4b58-91d1-aadbfaefd4ca/source",
+    "configuration": "C:\\Users\\kaosk\\source\\repos\\gestion-documental-versiones\\.local\\operations\\installation-d5663ee7-5b5c-4b58-91d1-aadbfaefd4ca\\source\\.env",
+    "commands": [
+      {
+        "command": "npm ci",
+        "status": 0,
+        "log": "C:\\Users\\kaosk\\source\\repos\\gestion-documental-versiones\\.local\\operations\\installation-d5663ee7-5b5c-4b58-91d1-aadbfaefd4ca/npm-0.log"
+      },
+      {
+        "command": "npm run db:migrate",
+        "status": 0,
+        "log": "C:\\Users\\kaosk\\source\\repos\\gestion-documental-versiones\\.local\\operations\\installation-d5663ee7-5b5c-4b58-91d1-aadbfaefd4ca/npm-1.log"
+      },
+      {
+        "command": "npm run db:seed",
+        "status": 0,
+        "log": "C:\\Users\\kaosk\\source\\repos\\gestion-documental-versiones\\.local\\operations\\installation-d5663ee7-5b5c-4b58-91d1-aadbfaefd4ca/npm-2.log"
+      },
+      {
+        "command": "npm run db:seed",
+        "status": 0,
+        "log": "C:\\Users\\kaosk\\source\\repos\\gestion-documental-versiones\\.local\\operations\\installation-d5663ee7-5b5c-4b58-91d1-aadbfaefd4ca/npm-3.log"
+      },
+      {
+        "command": "npm run db:test:prepare",
+        "status": 0,
+        "log": "C:\\Users\\kaosk\\source\\repos\\gestion-documental-versiones\\.local\\operations\\installation-d5663ee7-5b5c-4b58-91d1-aadbfaefd4ca/npm-4.log"
+      },
+      {
+        "command": "npm run typecheck",
+        "status": 0,
+        "log": "C:\\Users\\kaosk\\source\\repos\\gestion-documental-versiones\\.local\\operations\\installation-d5663ee7-5b5c-4b58-91d1-aadbfaefd4ca/npm-5.log"
+      },
+      {
+        "command": "npm run build",
+        "status": 0,
+        "log": "C:\\Users\\kaosk\\source\\repos\\gestion-documental-versiones\\.local\\operations\\installation-d5663ee7-5b5c-4b58-91d1-aadbfaefd4ca/npm-6.log"
+      }
+    ],
+    "identity": {
+      "server": "127.0.0.1",
+      "port": 56447,
+      "database": "p13_dev",
+      "role": "p13_owner",
+      "owner": "p13_owner",
+      "marker": "p13-documentos",
+      "data_directory": "C:/Users/kaosk/source/repos/gestion-documental-versiones/.local/operations/installation-d5663ee7-5b5c-4b58-91d1-aadbfaefd4ca/pgdata",
+      "version": "17.12",
+      "runtime": "p13_runtime"
+    },
+    "seedPreserved": true
+  },
+  "dataset": {
+    "generated": {
+      "documents": 240,
+      "revisions": 720,
+      "nominalSizes": [
+        1024,
+        32768,
+        131072
+      ],
+      "format": "TXT ASCII base64 pseudoaleatorio; primera pareja PNG/TXT de fixtures",
+      "seedAccounts": 4
+    },
+    "storage": {
+      "database_bytes": "51582643",
+      "revision_storage_bytes": "41730048",
+      "content_bytes": "39534754",
+      "documents": 241,
+      "revisions": 721,
+      "current_access": 200
+    },
+    "document": "9c28947f-c9df-4b53-9684-506fd32e8079"
+  },
+  "backup": {
+    "directory": "C:\\Users\\kaosk\\source\\repos\\gestion-documental-versiones\\.local\\backups\\backup-57d7731d-6e75-4eee-9482-e1e6857592ef",
+    "dump": {
+      "name": "database.dump",
+      "bytes": 36976093,
+      "sha256": "c73bfb277e92558d557c3dfc95045afe48718f5070ecddeccc12466ae960bbef"
+    },
+    "dumpMs": 10020.175100000008,
+    "totalMs": 11285.986499999999,
+    "counts": {
+      "p13.access_audit_details": 202,
+      "p13.audit_events": 1165,
+      "p13.document_access": 200,
+      "p13.document_metadata_versions": 240,
+      "p13.documents": 241,
+      "p13.idempotency": 721,
+      "p13.metadata_audit_details": 241,
+      "p13.metadata_receipts": 241,
+      "p13.project_identity": 1,
+      "p13.revisions": 721,
+      "p13.sessions": 2,
+      "p13.users": 4,
+      "public.p13_migrations": 4
+    }
+  },
+  "recovery": {
+    "backup": "C:\\Users\\kaosk\\source\\repos\\gestion-documental-versiones\\.local\\backups\\backup-57d7731d-6e75-4eee-9482-e1e6857592ef",
+    "cluster": "C:\\Users\\kaosk\\source\\repos\\gestion-documental-versiones\\.local\\operations\\recovery-cee7c45b-3dfa-462f-bb2f-69d8daac34ca",
+    "target": {
+      "server": "127.0.0.1",
+      "port": 56674,
+      "database": "p13_dev",
+      "role": "p13_owner",
+      "owner": "p13_owner",
+      "marker": "p13-documentos",
+      "data_directory": "C:/Users/kaosk/source/repos/gestion-documental-versiones/.local/operations/recovery-cee7c45b-3dfa-462f-bb2f-69d8daac34ca/pgdata",
+      "version": "17.12",
+      "runtime": "p13_runtime"
+    },
+    "comparison": {
+      "exactRows": true,
+      "catalogEquivalent": true,
+      "checkNormalization": "Solo asociación AND conocida de revisions_check; las demás definiciones y privilegios se comparan completos",
+      "counts": {
+        "p13.access_audit_details": 202,
+        "p13.audit_events": 1165,
+        "p13.document_access": 200,
+        "p13.document_metadata_versions": 240,
+        "p13.documents": 241,
+        "p13.idempotency": 721,
+        "p13.metadata_audit_details": 241,
+        "p13.metadata_receipts": 241,
+        "p13.project_identity": 1,
+        "p13.revisions": 721,
+        "p13.sessions": 2,
+        "p13.users": 4,
+        "public.p13_migrations": 4
+      },
+      "revisionContentHashes": true
+    },
+    "restoreMs": 3482.0574999999953,
+    "totalMs": 17147.437399999995
+  },
+  "http": {
+    "owner": 200,
+    "reader": 200,
+    "editor": 200,
+    "revoked": 404,
+    "anonymous": 401,
+    "sameHistory": true,
+    "activityOwnerOnly": true,
+    "search": true,
+    "downloads": [
+      {
+        "revision": 1,
+        "bytes": 540,
+        "sha256": "17644cd9ab1bba9ca8cac0886a7922360c15d12a58dcc0911fc9b225ce0fc09a",
+        "equal": true
+      },
+      {
+        "revision": 2,
+        "bytes": 106,
+        "sha256": "943fe253548e4c864a0122ee73ac88727ac0bbb535656c014d1bc43a1166bb76",
+        "equal": true
+      }
+    ],
+    "replay": {
+      "revision": 2,
+      "metadataVersion": 1,
+      "headUnchanged": true,
+      "countsUnchanged": true
+    }
+  },
+  "cleanUi": {
+    "browser": {
+      "name": "Chromium aislado",
+      "version": "159.0.8154.6",
+      "headless": true
+    },
+    "document": "437b8a6f-cd6b-4620-ad5c-69138cc42d56",
+    "downloads": [
+      {
+        "revision": 1,
+        "bytes": 540,
+        "sha256": "17644cd9ab1bba9ca8cac0886a7922360c15d12a58dcc0911fc9b225ce0fc09a",
+        "equal": true
+      }
+    ],
+    "readerActionsRestricted": false,
+    "pageErrors": [],
+    "localCopyRetries": 1,
+    "title": "Archivo de instalación d6e33a7e-c299-4255-b9b2-3c497abbf31b"
+  },
+  "recoveredUi": {
+    "browser": {
+      "name": "Chromium aislado",
+      "version": "159.0.8154.6",
+      "headless": true
+    },
+    "document": "9c28947f-c9df-4b53-9684-506fd32e8079",
+    "downloads": [
+      {
+        "revision": 1,
+        "bytes": 540,
+        "sha256": "17644cd9ab1bba9ca8cac0886a7922360c15d12a58dcc0911fc9b225ce0fc09a",
+        "equal": true
+      },
+      {
+        "revision": 2,
+        "bytes": 106,
+        "sha256": "943fe253548e4c864a0122ee73ac88727ac0bbb535656c014d1bc43a1166bb76",
+        "equal": true
+      }
+    ],
+    "readerActionsRestricted": true,
+    "pageErrors": [],
+    "localCopyRetries": 2,
+    "title": "Archivo operativo 13214e23-419e-4d7b-a081-e49be6e3b1b9 principal"
+  },
+  "newOperation": {
+    "actor": "carla.demo",
+    "revision": 4,
+    "id": "285d91f4-e9e3-45f0-b605-6bc5a346934d"
+  },
+  "recoveredRestart": {
+    "exactRows": true,
+    "catalogEquivalent": true,
+    "checkNormalization": "Solo asociación AND conocida de revisions_check; las demás definiciones y privilegios se comparan completos",
+    "counts": {
+      "p13.access_audit_details": 202,
+      "p13.audit_events": 1188,
+      "p13.document_access": 200,
+      "p13.document_metadata_versions": 240,
+      "p13.documents": 241,
+      "p13.idempotency": 722,
+      "p13.metadata_audit_details": 241,
+      "p13.metadata_receipts": 241,
+      "p13.project_identity": 1,
+      "p13.revisions": 722,
+      "p13.sessions": 8,
+      "p13.users": 4,
+      "public.p13_migrations": 4
+    },
+    "revisionContentHashes": true,
+    "persistedSession": true,
+    "replay": {
+      "revision": 2,
+      "metadataVersion": 1,
+      "headUnchanged": true,
+      "countsUnchanged": true
+    },
+    "downloads": [
+      {
+        "revision": 1,
+        "bytes": 540,
+        "sha256": "17644cd9ab1bba9ca8cac0886a7922360c15d12a58dcc0911fc9b225ce0fc09a",
+        "equal": true
+      },
+      {
+        "revision": 2,
+        "bytes": 106,
+        "sha256": "943fe253548e4c864a0122ee73ac88727ac0bbb535656c014d1bc43a1166bb76",
+        "equal": true
+      }
+    ]
+  },
+  "installationRestart": {
+    "exactRows": true,
+    "catalogEquivalent": true,
+    "checkNormalization": "Solo asociación AND conocida de revisions_check; las demás definiciones y privilegios se comparan completos",
+    "counts": {
+      "p13.access_audit_details": 202,
+      "p13.audit_events": 1165,
+      "p13.document_access": 200,
+      "p13.document_metadata_versions": 240,
+      "p13.documents": 241,
+      "p13.idempotency": 721,
+      "p13.metadata_audit_details": 241,
+      "p13.metadata_receipts": 241,
+      "p13.project_identity": 1,
+      "p13.revisions": 721,
+      "p13.sessions": 2,
+      "p13.users": 4,
+      "public.p13_migrations": 4
+    },
+    "revisionContentHashes": true,
+    "http": {
+      "owner": 200,
+      "reader": 200,
+      "editor": 200,
+      "revoked": 404,
+      "anonymous": 401,
+      "sameHistory": true,
+      "activityOwnerOnly": true,
+      "search": true,
+      "downloads": [
+        {
+          "revision": 1,
+          "bytes": 540,
+          "sha256": "17644cd9ab1bba9ca8cac0886a7922360c15d12a58dcc0911fc9b225ce0fc09a",
+          "equal": true
+        },
+        {
+          "revision": 2,
+          "bytes": 106,
+          "sha256": "943fe253548e4c864a0122ee73ac88727ac0bbb535656c014d1bc43a1166bb76",
+          "equal": true
+        }
+      ],
+      "replay": {
+        "revision": 2,
+        "metadataVersion": 1,
+        "headUnchanged": true,
+        "countsUnchanged": true
+      }
+    }
+  },
+  "measurements": {
+    "list": {
+      "samples": 10,
+      "warmups": 2,
+      "method": "HTTP secuencial local; incluye recepción del cuerpo; caché PostgreSQL calentada",
+      "bytes": 11610,
+      "medianMs": 6.650400000013178,
+      "p95Ms": 7.818199999994249,
+      "minMs": 6.229800000000978,
+      "maxMs": 7.818199999994249,
+      "observedMs": [
+        6.663600000014412,
+        6.637200000011944,
+        6.229800000000978,
+        6.974100000006729,
+        6.917099999991478,
+        6.351800000004005,
+        6.280799999993178,
+        7.818199999994249,
+        6.682799999995041,
+        6.481400000004214
+      ]
+    },
+    "search": {
+      "samples": 10,
+      "warmups": 2,
+      "method": "HTTP secuencial local; incluye recepción del cuerpo; caché PostgreSQL calentada",
+      "bytes": 649,
+      "medianMs": 5.911800000001676,
+      "p95Ms": 6.763500000000931,
+      "minMs": 5.060199999992619,
+      "maxMs": 6.763500000000931,
+      "observedMs": [
+        5.993000000002212,
+        5.610300000000279,
+        6.659199999994598,
+        6.060800000006566,
+        6.308900000003632,
+        5.830600000001141,
+        5.060199999992619,
+        6.763500000000931,
+        5.330100000006496,
+        5.235499999995227
+      ]
+    },
+    "history": {
+      "samples": 10,
+      "warmups": 2,
+      "method": "HTTP secuencial local; incluye recepción del cuerpo; caché PostgreSQL calentada",
+      "bytes": 1247,
+      "medianMs": 3.7947500000009313,
+      "p95Ms": 4.690199999997276,
+      "minMs": 3.4958000000042375,
+      "maxMs": 4.690199999997276,
+      "observedMs": [
+        3.554199999998673,
+        4.043399999995017,
+        4.255199999999604,
+        4.690199999997276,
+        3.8356999999959953,
+        3.4958000000042375,
+        3.571799999990617,
+        4.063700000013341,
+        3.7538000000058673,
+        3.6753000000026077
+      ]
+    },
+    "download": {
+      "samples": 10,
+      "warmups": 2,
+      "method": "HTTP secuencial local; incluye recepción del cuerpo; caché PostgreSQL calentada",
+      "bytes": 131072,
+      "medianMs": 12.181700000001001,
+      "p95Ms": 19.150900000007823,
+      "minMs": 8.7271999999939,
+      "maxMs": 19.150900000007823,
+      "observedMs": [
+        8.7271999999939,
+        9.619800000000396,
+        9.581999999994878,
+        10.361499999999069,
+        12.148300000000745,
+        12.215100000001257,
+        12.8295999999973,
+        12.677799999990384,
+        19.150900000007823,
+        13.19440000000759
+      ]
+    },
+    "restoreMs": 3482.0574999999953,
+    "restoreTotalMs": 17147.437399999995
+  },
+  "isolation": {
+    "originalRowsUnchanged": true,
+    "installationCurrentRevision": 3,
+    "recoveredCurrentRevision": 4
+  },
+  "invalidBackupsRejected": {
+    "corrupted": true,
+    "incomplete": true,
+    "originalStillValid": true
+  },
+  "productionHttpsGuard": true,
+  "regression": {
+    "integration": 50,
+    "passed": 50,
+    "uiJourneys": 4,
+    "preservedCases": true,
+    "baseline": "d7e83de5dcf0fb959d85682ee46c8def9036421d"
+  },
+  "historicalConservation": true,
+  "processes": {
+    "validationClusters": [
+      {
+        "directory": ".local/operations/recovery-b8bbc763-3a13-4b4e-a18f-864e79583351",
+        "stopped": true,
+        "alreadyStopped": true
+      },
+      {
+        "directory": ".local/operations/recovery-d62e254b-0094-4034-bd0d-8cd95eb55192",
+        "stopped": true,
+        "alreadyStopped": true
+      },
+      {
+        "directory": ".local/operations/recovery-d55add74-6653-49c4-b77a-e569c02f1c25",
+        "stopped": true,
+        "alreadyStopped": true
+      },
+      {
+        "directory": ".local/operations/recovery-9479199c-e9ec-4c26-baf7-7140a1fca704",
+        "stopped": true,
+        "alreadyStopped": true
+      },
+      {
+        "directory": ".local/operations/installation-d5663ee7-5b5c-4b58-91d1-aadbfaefd4ca",
+        "stopped": true,
+        "alreadyStopped": true
+      },
+      {
+        "directory": ".local/operations/recovery-cee7c45b-3dfa-462f-bb2f-69d8daac34ca",
+        "stopped": true,
+        "alreadyStopped": true
+      }
+    ],
+    "original": {
+      "identity": {
+        "server": "127.0.0.1",
+        "port": 55413,
+        "database": "p13_dev",
+        "role": "p13_owner",
+        "owner": "p13_owner",
+        "marker": "p13-documentos",
+        "data_directory": "C:/Users/kaosk/source/repos/gestion-documental-versiones/.local/pgdata",
+        "version": "17.12",
+        "runtime": "p13_runtime"
+      },
+      "initiallyStopped": true,
+      "stopped": true,
+      "statusExit": 3
+    },
+    "personalBrowserUsed": false
+  },
+  "operationsEvidence": ".local/evidence/operations-57d064f8-0ddf-44a6-93f7-5c90c55d2089/acceptance.json",
+  "success": true,
+  "limits": [
+    "Windows local comprobado; no garantía de capacidad productiva",
+    "Medición HTTP secuencial con caché calentada, diez muestras por ruta",
+    "Sin validación Docker o despliegue expuesto; fuera del cierre local",
+    "Respaldos, configuraciones, contraseñas y snapshots privados permanecen ignorados"
+  ]
+}
